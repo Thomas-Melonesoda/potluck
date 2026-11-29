@@ -6,6 +6,11 @@
 //   node overview.mjs [--root <dir>]            print the overview
 //   node overview.mjs [--root <dir>] --write    write docs/overview.md
 //   node overview.mjs [--root <dir>] --check    exit 1 if docs/overview.md is stale
+//   node overview.mjs [--root <dir>] --brief [--since <git ref>]
+//                                               the short form for a reply at the end
+//                                               of a stage (row R8): the progress line,
+//                                               the items met since <ref>, and where the
+//                                               full overview is; exit 1 if it is stale
 //
 // Sources (row R1): docs/features/*.md, GLOSSARY.md, CONSTRAINTS.md,
 // docs/adr/*.md, docs/rulings.md, and the README's title and first paragraph
@@ -18,7 +23,14 @@
 // built from, and --check (which the quality floor check runs) fails when the sources
 // changed and the overview was not regenerated, or when a tick has no proof.
 // Exit 0 ok (or no feature files and no overview), 1 stale or invalid, 2 usage.
+//
+// The headings follow the sources' language (row R9): Chinese when the sources
+// hold at least as many Han characters as Latin words, counted outside code
+// spans, link targets, and URLs; English otherwise. The title names the
+// project (row R10): the README's "# " title, else the name in package.json,
+// else pyproject.toml's, else the origin remote's repository, else the folder.
 
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
@@ -48,6 +60,84 @@ export function readmeIntro(text) {
 // Markdown-safe table cells and link targets.
 const cell = (text) => text.replaceAll("|", "\\|");
 const target = (path) => (/[\s()<>]/.test(path) ? `<${path}>` : path);
+
+// The project's name when the README gives none. The origin remote comes
+// before the folder because a worktree or a CI checkout can sit in a folder of
+// any name, which would make --check fail there.
+const git = (root, args) => {
+  try {
+    return execFileSync("git", ["-C", root, ...args], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"], timeout: 5000 }).trim();
+  } catch {
+    return "";
+  }
+};
+export function fallbackName(root) {
+  try {
+    const name = JSON.parse(read(join(root, "package.json")) ?? "null")?.name;
+    if (typeof name === "string" && name.trim()) return name.trim();
+  } catch {}
+  const pyproject = read(join(root, "pyproject.toml"));
+  if (pyproject) {
+    let section = "";
+    for (const line of pyproject.split("\n")) {
+      const head = /^\s*\[([^\]]+)\]\s*$/.exec(line);
+      if (head) section = head[1].trim();
+      const m = /^\s*name\s*=\s*["']([^"']+)["']/.exec(line);
+      if (m && (section === "project" || section === "tool.poetry")) return m[1].trim();
+    }
+  }
+  const remote = git(root, ["remote", "get-url", "origin"]);
+  const repo = /([^/:]+?)(?:\.git)?\/?$/.exec(remote)?.[1];
+  if (repo) return repo;
+  return basename(git(root, ["rev-parse", "--show-toplevel"]) || root);
+}
+
+// Row R9: which language the fixed words of the overview are in.
+export function language(texts) {
+  const prose = texts.join("\n").replace(/`[^`\n]*`/g, " ").replace(/\]\([^)]*\)/g, "]").replace(/https?:\/\/\S+/g, " ");
+  const han = (prose.match(/\p{Script=Han}/gu) ?? []).length;
+  const latin = (prose.match(/[A-Za-z]+/g) ?? []).length;
+  return han > 0 && han >= latin ? "zh" : "en";
+}
+
+const WORDS = {
+  en: {
+    title: (name) => (name ? `${name}: overview` : "Project overview"),
+    progress: (n, met, total) => `${n} feature${n === 1 ? "" : "s"}; ${met} of ${total} done conditions met with proof.`,
+    header: "| Feature | For | Met | Open |",
+    ratio: (done, all) => `${done} of ${all}`,
+    proof: (p) => ` (proof: ${p})`,
+    quality: "Quality bar",
+    floor: (n) => `the floor, plus ${n} enforced rule${n === 1 ? "" : "s"}.`,
+    checkedBy: (by) => ` (checked by ${by})`,
+    decisions: "Decisions",
+    rulings: "Rulings",
+    rulingsLine: "The user's own decisions, in their words: [docs/rulings.md](rulings.md).",
+    terms: "Terms",
+    seeGlossary: "See [GLOSSARY.md](../GLOSSARY.md).",
+    newlyMet: (ref) => `Met since ${ref}:`,
+    noneMet: (ref) => `No done condition met since ${ref}.`,
+    full: (path) => `Full overview: ${path} (say "show me the overview" to see it).`,
+  },
+  zh: {
+    title: (name) => (name ? `${name} 项目总览` : "项目总览"),
+    progress: (n, met, total) => `${n} 个功能；${total} 个完成条件里有 ${met} 个已经有证据。`,
+    header: "| 功能 | 给谁用 | 已完成 | 未完成 |",
+    ratio: (done, all) => `${done} / ${all}`,
+    proof: (p) => `（证据：${p}）`,
+    quality: "质量线",
+    floor: (n) => `底线，加上 ${n} 条检查执行的规则。`,
+    checkedBy: (by) => `（由 ${by} 检查）`,
+    decisions: "决定",
+    rulings: "你的裁定",
+    rulingsLine: "你自己做的决定，用你的原话：[docs/rulings.md](rulings.md)。",
+    terms: "术语",
+    seeGlossary: "见 [GLOSSARY.md](../GLOSSARY.md)。",
+    newlyMet: (ref) => `自 ${ref} 以来新完成的条件：`,
+    noneMet: (ref) => `自 ${ref} 以来没有新完成的条件。`,
+    full: (path) => `全文在 ${path}，说"看总览"可以看全文。`,
+  },
+};
 
 export function sources(root) {
   const files = [
@@ -117,6 +207,7 @@ const cells = (row) => row.trim().replace(/^\|/, "").replace(/\|$/, "").split(/(
 export function build(root) {
   const list = sources(root);
   const features = list.filter((s) => s.rel.startsWith("docs/features/")).map((s) => feature(s.rel, s.text));
+  const w = WORDS[language(list.filter((s) => s.rel !== "README.md").map((s) => s.text))];
   // The overview belongs to a project that keeps feature files. Other sources
   // alone (a CONSTRAINTS.md, an ADR) do not call for one.
   const stray = strays(join(root, "docs/features")).map((n) => `docs/features/${n}: put each feature in its own .md file directly in docs/features/`);
@@ -125,72 +216,110 @@ export function build(root) {
   const met = features.reduce((n, f) => n + f.items.filter((i) => i.done).length, 0);
   const total = features.reduce((n, f) => n + f.items.length, 0);
   const out = [];
-  out.push(`<!-- Generated by potluck's grill/scripts/overview.mjs from the project's sources; do not edit. Regenerate with --write. sources: ${sourceHash(list)} -->`);
   const readme = list.find((s) => s.rel === "README.md");
   // The stored text is the title, a newline, then the paragraph, which may
   // itself span lines.
   const cut = readme ? readme.text.indexOf("\n") : -1;
-  const name = readme ? readme.text.slice(0, cut) : "";
+  const readmeName = readme ? readme.text.slice(0, cut) : "";
   const about = readme ? readme.text.slice(cut + 1) : "";
-  out.push("", `# ${name ? `${name}: overview` : "Project overview"}`, "");
+  // A name found elsewhere joins the hash, so renaming the package makes the
+  // overview stale; a README title is already in it.
+  const name = readmeName || fallbackName(root);
+  const hashed = readmeName ? list : [...list, { rel: "(name)", text: name }];
+  out.push(`<!-- Generated by potluck's grill/scripts/overview.mjs from the project's sources; do not edit. Regenerate with --write. sources: ${sourceHash(hashed)} -->`);
+  out.push("", `# ${w.title(name)}`, "");
   if (about) out.push(about, "");
-  out.push(`${features.length} feature${features.length === 1 ? "" : "s"}; ${met} of ${total} done conditions met with proof.`, "");
+  out.push(w.progress(features.length, met, total), "");
   if (features.length) {
-    out.push("| Feature | For | Met | Open |", "| --- | --- | --- | --- |");
+    out.push(w.header, "| --- | --- | --- | --- |");
     for (const f of features) {
       const done = f.items.filter((i) => i.done).length;
-      out.push(`| [${cell(f.title)}](${target(`features/${basename(f.rel)}`)}) | ${cell(f.forWhom) || "-"} | ${done} of ${f.items.length} | ${f.items.length - done} |`);
+      out.push(`| [${cell(f.title)}](${target(`features/${basename(f.rel)}`)}) | ${cell(f.forWhom) || "-"} | ${w.ratio(done, f.items.length)} | ${f.items.length - done} |`);
     }
     out.push("");
     for (const f of features) {
       out.push(`## ${f.title}`, "");
       if (f.summary) out.push(f.summary, "");
-      for (const i of f.items) out.push(i.done ? `- [x] ${i.what} (proof: ${i.proof})` : `- [ ] ${i.what}`);
+      for (const i of f.items) out.push(i.done ? `- [x] ${i.what}${w.proof(i.proof)}` : `- [ ] ${i.what}`);
       out.push("");
     }
   }
   const constraints = list.find((s) => s.rel === "CONSTRAINTS.md");
   if (constraints) {
     const rows = tableRows(constraints.text, "enforced");
-    out.push("## Quality bar", "", `[CONSTRAINTS.md](../CONSTRAINTS.md): the floor, plus ${rows.length} enforced rule${rows.length === 1 ? "" : "s"}.`, "");
+    out.push(`## ${w.quality}`, "", `[CONSTRAINTS.md](../CONSTRAINTS.md): ${w.floor(rows.length)}`, "");
     for (const row of rows) {
       const c = cells(row);
-      if (c.length >= 3) out.push(`- ${c[0]}: ${c[1]} (checked by ${c[2]})`);
+      if (c.length >= 3) out.push(`- ${c[0]}: ${c[1]}${w.checkedBy(c[2])}`);
     }
     if (rows.length) out.push("");
   }
   const adrs = list.filter((s) => s.rel.startsWith("docs/adr/"));
   if (adrs.length) {
-    out.push("## Decisions", "");
+    out.push(`## ${w.decisions}`, "");
     for (const a of adrs) out.push(`- [${a.text.split("\n").find((l) => l.startsWith("# "))?.slice(2).trim() ?? basename(a.rel)}](${target(`adr/${basename(a.rel)}`)})`);
     out.push("");
   }
   const rulings = list.find((s) => s.rel === "docs/rulings.md");
-  if (rulings) out.push("## Rulings", "", "The user's own decisions, in their words: [docs/rulings.md](rulings.md).", "");
+  if (rulings) out.push(`## ${w.rulings}`, "", w.rulingsLine, "");
   const glossary = list.find((s) => s.rel === "GLOSSARY.md");
   if (glossary) {
     const terms = [...glossary.text.matchAll(/^\*\*([^*]+)\*\*:/gm)].map((m) => m[1].trim());
-    out.push("## Terms", "", terms.length ? terms.join(", ") : "See [GLOSSARY.md](../GLOSSARY.md).", "");
+    out.push(`## ${w.terms}`, "", terms.length ? terms.join(", ") : w.seeGlossary, "");
   }
-  return { text: `${out.join("\n").replace(/\n+$/, "")}\n`, problems };
+  return { text: `${out.join("\n").replace(/\n+$/, "")}\n`, problems, words: w, progress: w.progress(features.length, met, total), features };
+}
+
+// Row R8: the items met now that were not met at <ref>, read from git.
+export function metSince(root, features, ref) {
+  const met = [];
+  for (const f of features) {
+    const before = git(root, ["show", `${ref}:${f.rel}`]);
+    const was = new Set(before ? feature(f.rel, before.replaceAll("\r\n", "\n")).items.filter((i) => i.done).map((i) => i.what) : []);
+    for (const i of f.items) if (i.done && !was.has(i.what)) met.push(`${f.title}: ${i.what}`);
+  }
+  return met;
+}
+
+export function brief(root, built, since) {
+  const w = built.words;
+  const out = [built.progress];
+  if (since) {
+    const met = metSince(root, built.features, since);
+    if (met.length) out.push(w.newlyMet(since), ...met.map((m) => `- ${m}`));
+    else out.push(w.noneMet(since));
+  }
+  out.push(w.full(OUT));
+  return `${out.join("\n")}\n`;
 }
 
 export function main(argv) {
   let values;
   try {
-    ({ values } = parseArgs({ args: argv, options: { root: { type: "string" }, write: { type: "boolean" }, check: { type: "boolean" } } }));
+    ({ values } = parseArgs({ args: argv, options: { root: { type: "string" }, write: { type: "boolean" }, check: { type: "boolean" }, brief: { type: "boolean" }, since: { type: "string" } } }));
   } catch (error) {
     process.stderr.write(`${error.message}\n`);
     return 2;
   }
-  if (values.write && values.check) return process.stderr.write("use --write or --check, not both\n"), 2;
+  if ([values.write, values.check, values.brief].filter(Boolean).length > 1) return process.stderr.write("use one of --write, --check, or --brief\n"), 2;
+  if (values.since && !values.brief) return process.stderr.write("--since goes with --brief\n"), 2;
   const root = values.root ?? process.cwd();
-  const { text, problems } = build(root);
+  const built = build(root);
+  const { text, problems } = built;
   if (problems.length) {
     process.stderr.write(`${problems.join("\n")}\n`);
     return 1;
   }
   const path = join(root, OUT);
+  if (values.brief) {
+    if (text === null) return process.stdout.write("no feature files in docs/features/ yet, so no overview\n"), 0;
+    if (read(path) !== text) {
+      process.stderr.write(`${OUT} is stale or missing; run node ${SELF} --write and commit it\n`);
+      return 1;
+    }
+    process.stdout.write(brief(root, built, values.since));
+    return 0;
+  }
   if (values.check) {
     if (text === null) {
       if (!existsSync(path)) return 0;

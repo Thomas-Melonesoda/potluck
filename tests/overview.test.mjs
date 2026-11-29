@@ -5,7 +5,9 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { build, feature, main } from "../plugins/pstack/skills/grill/scripts/overview.mjs";
+import { execFileSync } from "node:child_process";
+
+import { brief, build, fallbackName, feature, language, main } from "../plugins/pstack/skills/grill/scripts/overview.mjs";
 
 const roots = [];
 afterAll(() => roots.forEach((r) => rmSync(r, { recursive: true, force: true })));
@@ -149,12 +151,14 @@ describe("scope and parsing", () => {
   });
 
   test("the overview is the same for CRLF sources, sorts features by name, and changes when a file is renamed", () => {
-    const lf = project({ "docs/features/b.md": "# B\n\n## Done when\n\n- [ ] x\n", "docs/features/a.md": "# A\n\n## Done when\n\n- [ ] y\n" });
-    const crlf = project({ "docs/features/b.md": "# B\r\n\r\n## Done when\r\n\r\n- [ ] x\r\n", "docs/features/a.md": "# A\r\n\r\n## Done when\r\n\r\n- [ ] y\r\n" });
+    // Without a README the title falls back to a name; package.json keeps it the same across the temp folders.
+    const pkg = { "package.json": '{"name":"demo"}' };
+    const lf = project({ ...pkg, "docs/features/b.md": "# B\n\n## Done when\n\n- [ ] x\n", "docs/features/a.md": "# A\n\n## Done when\n\n- [ ] y\n" });
+    const crlf = project({ ...pkg, "docs/features/b.md": "# B\r\n\r\n## Done when\r\n\r\n- [ ] x\r\n", "docs/features/a.md": "# A\r\n\r\n## Done when\r\n\r\n- [ ] y\r\n" });
     expect(build(crlf).text).toBe(build(lf).text);
     const text = build(lf).text;
     expect(text.indexOf("[A]")).toBeLessThan(text.indexOf("[B]"));
-    const renamed = project({ "docs/features/c.md": "# B\n\n## Done when\n\n- [ ] x\n", "docs/features/a.md": "# A\n\n## Done when\n\n- [ ] y\n" });
+    const renamed = project({ ...pkg, "docs/features/c.md": "# B\n\n## Done when\n\n- [ ] x\n", "docs/features/a.md": "# A\n\n## Done when\n\n- [ ] y\n" });
     expect(build(renamed).text.split("\n")[0]).not.toBe(text.split("\n")[0]);
   });
 });
@@ -185,4 +189,91 @@ describe("files that are not features", () => {
 test("a wrapped README paragraph shows whole, and a language switcher is not the description", () => {
   const root = project({ "README.md": "# Club\n\n**English** | [中文](README.zh-CN.md)\n\nLine one of about\ncontinues here.\n", "docs/features/a.md": "# A\n\n## Done when\n\n- [ ] x\n" });
   expect(build(root).text).toContain("# Club: overview\n\nLine one of about\ncontinues here.\n\n1 feature;");
+});
+
+describe("headings follow the sources' language (S4-R9)", () => {
+  const ZH = "# 共享购物清单\n\n让一家人共用一张清单，互相看到改动。\n\nFor: 一起买菜的家人。\n\n## Done when\n\n- [x] 一个人加的东西，另一个人五秒内看到。 Proof: `npm test -- share.test.js`\n- [ ] 在一台手机上划掉，另一台也划掉。\n";
+  test("Chinese sources get Chinese headings, table header, and progress line", () => {
+    const root = project({ "README.md": "# 清单\n\n共用的购物清单。\n", "docs/features/shared.md": ZH, "CONSTRAINTS.md": "## Enforced\n\n| Rule | Bar | Check |\n| --- | --- | --- |\n| 测试 | 全过 | CI |\n", "docs/rulings.md": "# 裁定\n", "GLOSSARY.md": "**清单**: 一张表。\n" });
+    const { text } = build(root);
+    expect(text).toContain("# 清单 项目总览\n");
+    expect(text).toContain("1 个功能；2 个完成条件里有 1 个已经有证据。");
+    expect(text).toContain("| 功能 | 给谁用 | 已完成 | 未完成 |");
+    expect(text).toContain("| 1 / 2 | 1 |");
+    expect(text).toContain("（证据：`npm test -- share.test.js`）");
+    expect(text).toContain("## 质量线");
+    expect(text).toContain("（由 CI 检查）");
+    expect(text).toContain("## 你的裁定");
+    expect(text).toContain("## 术语");
+    expect(text).not.toMatch(/Project overview|Quality bar|Rulings|Terms|done conditions/);
+  });
+  test("English sources keep the English headings", () => {
+    const { text } = build(project({ "README.md": "# Lists\n\nShared lists.\n", "docs/features/shared.md": SHARED }));
+    expect(text).toContain("# Lists: overview\n");
+    expect(text).toContain("1 feature; 1 of 3 done conditions met with proof.");
+    expect(text).toContain("| Feature | For | Met | Open |");
+  });
+  test("code spans, link targets, and URLs do not count toward the language", () => {
+    expect(language(["一个功能。 `const aLongEnglishName = anotherEnglishWord + yetAnotherWord`"])).toBe("zh");
+    expect(language(["See [the guide](https://example.com/some/long/english/path) for more about it."])).toBe("en");
+    expect(language(["Mostly English words here, with 一 Han character."])).toBe("en");
+    expect(language([""])).toBe("en");
+  });
+});
+
+describe("the title names the project (S4-R10)", () => {
+  const FEATURE = { "docs/features/a.md": "# A\n\n## Done when\n\n- [ ] y\n" };
+  test("with no README title it uses package.json, then pyproject.toml, then the folder", () => {
+    expect(build(project({ ...FEATURE, "package.json": '{"name":"from-package"}', "pyproject.toml": '[project]\nname = "from-pyproject"\n' })).text).toContain("# from-package: overview\n");
+    expect(build(project({ ...FEATURE, "pyproject.toml": '[build-system]\nname = "not-this"\n\n[project]\nname = "from-pyproject"\n' })).text).toContain("# from-pyproject: overview\n");
+    expect(build(project({ ...FEATURE, "pyproject.toml": '[tool.poetry]\nname = "from-poetry"\n' })).text).toContain("# from-poetry: overview\n");
+    const bare = project(FEATURE);
+    expect(build(bare).text).toContain(`# ${bare.split("/").pop()}: overview\n`);
+  });
+  test("a README title wins over package.json", () => {
+    expect(build(project({ ...FEATURE, "README.md": "# Real name\n", "package.json": '{"name":"pkg"}' })).text).toContain("# Real name: overview\n");
+  });
+  test("the origin remote's repository comes before the folder, so a worktree's folder name does not matter", () => {
+    const root = project(FEATURE);
+    execFileSync("git", ["init", "-q", root]);
+    execFileSync("git", ["-C", root, "remote", "add", "origin", "https://github.com/someone/photo-sorter.git"]);
+    expect(fallbackName(root)).toBe("photo-sorter");
+    expect(build(root).text).toContain("# photo-sorter: overview\n");
+  });
+  test("renaming the package makes the overview stale", () => {
+    const root = project({ ...FEATURE, "package.json": '{"name":"one"}' });
+    expect(main(["--root", root, "--write"])).toBe(0);
+    expect(main(["--root", root, "--check"])).toBe(0);
+    writeFileSync(join(root, "package.json"), '{"name":"two"}');
+    expect(main(["--root", root, "--check"])).toBe(1);
+  });
+});
+
+describe("--brief, the stage-end form (S4-R8)", () => {
+  const before = "# Shared\n\n## Done when\n\n- [ ] Works offline\n- [ ] Syncs\n";
+  const after = "# Shared\n\n## Done when\n\n- [x] Works offline Proof: `npm test`\n- [ ] Syncs\n";
+  const commit = (root, message) => {
+    execFileSync("git", ["-C", root, "add", "-A"]);
+    execFileSync("git", ["-C", root, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", message]);
+  };
+  test("prints the progress line, the items met since a ref, and where the full overview is", () => {
+    const root = project({ "README.md": "# Shared\n", "docs/features/shared.md": before });
+    execFileSync("git", ["init", "-q", root]);
+    main(["--root", root, "--write"]);
+    commit(root, "start");
+    writeFileSync(join(root, "docs/features/shared.md"), after);
+    main(["--root", root, "--write"]);
+    const built = build(root);
+    expect(brief(root, built, "HEAD")).toBe('1 feature; 1 of 2 done conditions met with proof.\nMet since HEAD:\n- Shared: Works offline\nFull overview: docs/overview.md (say "show me the overview" to see it).\n');
+    commit(root, "tick");
+    expect(brief(root, build(root), "HEAD")).toBe('1 feature; 1 of 2 done conditions met with proof.\nNo done condition met since HEAD.\nFull overview: docs/overview.md (say "show me the overview" to see it).\n');
+  });
+  test("a stale overview fails --brief, and --since needs --brief", () => {
+    const root = project({ "README.md": "# Shared\n", "docs/features/shared.md": before });
+    expect(main(["--root", root, "--brief"])).toBe(1);
+    main(["--root", root, "--write"]);
+    expect(main(["--root", root, "--brief"])).toBe(0);
+    expect(main(["--root", root, "--since", "HEAD"])).toBe(2);
+    expect(main(["--root", root, "--brief", "--check"])).toBe(2);
+  });
 });

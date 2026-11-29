@@ -48,6 +48,11 @@ const RULES = [
   { row: "S4-R2", file: "grill/SKILL.md", phrase: "Never edit it by hand. Any change to a source regenerates it in the same commit, and the quality floor check refuses a PR whose overview is stale." },
   { row: "S4-R2", file: "poteto-mode/SKILL.md", phrase: "A change that meets an item in a `docs/features/` Done when list → tick it in the same commit, with `Proof:`" },
   { row: "S4-R5", file: "poteto-mode/SKILL.md", phrase: "A change to the states a feature moves through (a flow, a status, a protocol) → when TLC is already installed (`TLA2TOOLS` is set, or `mise ls` lists both `http:tla2tools` and `java`), run **statechart** on it and put the new diagram in your reply, unasked. Otherwise propose the run, and say it would first install TLC and a Java runtime through mise, over the network." },
+  { row: "S4-R7", file: "poteto-mode/SKILL.md", phrase: "A question about progress that asks neither to stop nor to hand off, in any language (看进度, 看下总览, 做到哪了, 还差什么, 给我看 overview, how far along, show me the overview) → run `skills/grill/scripts/overview.mjs --check`" },
+  { row: "S4-R7", file: "poteto-mode/SKILL.md", phrase: "Then show `docs/overview.md` as it is, in full, without retelling or shortening it." },
+  { row: "S4-R7", file: "poteto-mode/SKILL.md", phrase: "A question about progress alone (看进度, 做到哪了, how far along) asks for neither: it gets the overview." },
+  { row: "S4-R8", file: "poteto-mode/SKILL.md", phrase: "The end of a stage → close the reply with the short overview that `skills/grill/scripts/overview.mjs --brief --since <the commit the stage started from>` prints" },
+  { row: "S4-R8", file: "poteto-mode/SKILL.md", phrase: "With nothing ticked, the progress line still goes in. A stale overview is a failure to report, never a line to drop." },
   { row: "S4-R1", file: "grill/SKILL.md", phrase: "| `docs/features/<feature>.md` | One per feature, from the user's point of view" },
   { row: "S3-C4", file: "poteto-mode/playbooks/autopilot-full.md", phrase: "A rebase that stops on a conflict, or a push the lease refuses, goes to the root" },
   { row: "S3-D2", file: "poteto-mode/playbooks/pause-safely.md", phrase: "the task's folder, inside Git or not, plus a task name when another task may checkpoint in the same folder." },
@@ -71,6 +76,9 @@ describe("handoff requests load poteto-mode from every session-start mandate", (
   test("finds the mandates", () => expect(mandates.length).toBeGreaterThan(0));
   test.each(mandates)("S3-D2, S3-D3 hold in hooks/%s", (file) => {
     expect(readFileSync(join(hooks, file), "utf8")).toContain("- it asks to pause, hand off, save progress, or pick up earlier work, in any language (暂停一下, 交接, 存一下进度, 接着做)");
+  });
+  test.each(mandates)("S4-R7 holds in hooks/%s", (file) => {
+    expect(readFileSync(join(hooks, file), "utf8")).toContain("- it asks how far along the work is or to see the project overview, in any language (看进度, 看下总览, 做到哪了, 还差什么)");
   });
 });
 
