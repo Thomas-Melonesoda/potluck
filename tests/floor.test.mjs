@@ -680,9 +680,12 @@ describe("floor.mjs on a scratch repository", () => {
     dirs.push(root);
     mkdirSync(join(root, "docs/features"), { recursive: true });
     writeFileSync(join(root, "docs/features/votes.md"), FEATURE);
+    // A README title names the project, so the overview does not fall back to
+    // the temp folder's name, which differs from the scratch repository's.
+    writeFileSync(join(root, "README.md"), "# Votes\n");
     spawnSync("node", [OVERVIEW, "--root", root, "--write"]);
     const overview = readFileSync(join(root, "docs/overview.md"), "utf8");
-    const { run } = pr({ change: { path: "docs/features/votes.md", text: FEATURE }, setup: { files: { "docs/overview.md": overview } } });
+    const { run } = pr({ change: { path: "docs/features/votes.md", text: FEATURE }, setup: { files: { "docs/overview.md": overview, "README.md": "# Votes\n" } } });
     expect(run().json.kind).toBe("pass");
   });
 
