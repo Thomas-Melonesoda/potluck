@@ -1701,6 +1701,16 @@ describe("sync CLI", () => {
     expect(readdirSync(scratch).filter((name) => name.startsWith("pstack-"))).toEqual([]);
   });
 
+  test("a short SHA on the command line is pinned as the full SHA", () => {
+    const { runAt, pin, newSha } = cli({ oldText: "one\n", newText: "two\n", localText: "one\n" });
+
+    const result = runAt(newSha.slice(0, 7));
+
+    expect(result.status).toBe(0);
+    expect(pin()).toBe(newSha);
+    expect(newSha).toMatch(/^[0-9a-f]{40}$/);
+  });
+
   test("a run with a text conflict writes the markers and advances the pin", () => {
     const { run, pin, local, newSha } = cli({
       oldText: "one\n",

@@ -900,9 +900,12 @@ function main() {
     }
     if (dryRun) return;
 
-    upstream.components[component].sha = newSha;
+    // Pin the full SHA the checkout resolved, even when the caller passed a
+    // short one, so every pin in upstream.json names one commit for good.
+    const pinned = git(["-C", newDir, "rev-parse", "HEAD"]).trim();
+    upstream.components[component].sha = pinned;
     writeFileSync(upstreamPath, JSON.stringify(upstream, null, 2) + "\n");
-    console.log(`\npinned: ${component} -> ${newSha}`);
+    console.log(`\npinned: ${component} -> ${pinned}`);
     for (const c of report.conflicts) {
       if (c.reason === "removed-upstream") console.log(`  now port-only: ${spec.localPath}/${c.rel}`);
     }
