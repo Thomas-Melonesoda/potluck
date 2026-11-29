@@ -2,7 +2,7 @@
 
 [English](../guide/02-poteto-mode.md) | **中文**
 
-<!-- translated-from: 02-poteto-mode.md sha256:07e50287650b4e22ea91bbbcd2da9599689e6a295fd576d8358d6bf95eb3181a -->
+<!-- translated-from: 02-poteto-mode.md sha256:58f29f2e0f11e4a622d59a284d026de3b05b89f0c8241030c433d91f86069d5b -->
 
 `/poteto-mode` 是入口。你给它一个目标，它会从二十二个 playbook 里匹配一个，把那个 playbook 的步骤复制进待办清单，并按步骤需要调用其它 skill。这一页讲好的 prompt 是什么样，以及你其实只需要写多少。
 
@@ -83,6 +83,14 @@ flowchart TD
 ```
 
 agent 会说出：顶尖的专业人士会做哪些你没要求的事，他们会从哪些最原始的材料入手，会用什么方法和工具，以及除了你和 agent 之外，还有什么能证明结果是对的。然后它改写你的 prompt，让它正好要求这些，更深入，但不更庞大。改写后的 prompt 会要求 agent 对任何能用实验解决的选择先做原型，并根据观察到的结果推荐一个方案；产品和偏好上的选择则留给你。它不会去做这个任务。读一读改写后的版本，然后发送，比如用 `/poteto-mode` 发送。
+
+说不清自己要的是什么时，先对你自己的描述和文件运行 [`/reframe`](../../plugins/pstack/skills/reframe/SKILL.md)：
+
+```text
+/reframe the settings page saves some fields right away and others only on submit, and people lose edits.
+```
+
+agent 会给出 8 到 12 个专业术语，按每个术语会在多大程度上改变你要做的东西排序。每个术语都附上它对应你描述里的哪一部分、一个这样用它的真实项目（链接核对过），以及它能让你向 agent 提出什么要求。它还会从 2 到 3 个解决过同一类问题、但用别的名字的相邻领域借来术语，并说明每个类比在哪里不成立。然后它用这些新词改写你的描述。把改写后的版本发出去，或者再对它运行 `/sharpen`。
 
 <a id="follow-up-short"></a>
 
