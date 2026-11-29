@@ -37,6 +37,7 @@
     {"prompt": "which pstack skill should I use to review this branch", "skill": "poteto-help", "known": "the description shares pstack, skill with how a user asks; setup-pstack shares pstack and ranks first"},
     {"prompt": "use poteto mode for this refactor", "skill": "poteto-mode"},
     {"prompt": "recall my work on the export feature from my past chats", "skill": "recall"},
+    {"prompt": "I don't know the right terms for what I'm building, teach me the vocabulary experts use and reword my description with it", "skill": "reframe"},
     {"prompt": "reflect on this session and turn what we learned into skill edits", "skill": "reflect"},
     {"prompt": "switch the model pstack uses for code to a cheaper one", "skill": "setup-pstack"},
     {"prompt": "rewrite my request so the agent digs deeper instead of doing more", "skill": "sharpen"},
