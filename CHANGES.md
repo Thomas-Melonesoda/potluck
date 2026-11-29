@@ -4,6 +4,7 @@ This file is the release changelog, with one `## <version> - <title>` entry per 
 
 ## Unreleased
 
+- **Conflict markers anywhere fail CI.** `tests/conflict-markers.test.mjs` fails on any tracked text file with a line that starts with seven `<`, `|`, `=`, or `>` followed by a space or the line end, and names the file and line. The generator's screen covers only `plugins/pstack`, so a hand-resolved `CHANGES.md` that kept its markers reached a PR branch unflagged.
 - **Full upstream pins.** `tools/sync.mjs` now writes the full SHA the checkout resolved into `tools/upstream.json`, even when it was given a short one, and the pstack pin that #102 left as `ca782ed` is now `ca782ed8b3c2c521cead8e1720d55c3a5dbf2347`, like every other pin.
 - **The guide shows `/reframe`.** Synced the `guide` component to upstream ca782ed, which adds a `/reframe` example to `docs/guide/02-poteto-mode.md`, and translated it in `docs/guide-zh-CN/02-poteto-mode.md`. #102 synced the skill but left the guide at 0b46ec3.
 - **Shipping holds a PR to two fix rounds.** Outside Autopilot-full, Shipping now counts the `FAIL` verdicts posted on a PR, and a `FAIL` after the second fix round parks the PR as a draft with the surviving finding on it, as Autopilot-full already did through `fix-rounds.mjs`. `docs/reference.md` no longer says `watch-pr` exits 7 in a Claude Code cloud session, which stopped being true in #100.
