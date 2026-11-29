@@ -291,6 +291,11 @@
         "enabledDefault": true
       },
       {
+        "id": "reframe",
+        "path": "skills/reframe/SKILL.md",
+        "enabledDefault": true
+      },
+      {
         "id": "setup-pstack",
         "path": "skills/setup-pstack/SKILL.md",
         "enabledDefault": true
