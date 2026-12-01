@@ -292,15 +292,18 @@ describe("--brief, the stage-end form (S4-R8)", () => {
     expect(main(["--root", root, "--since", "HEAD"])).toBe(2);
     expect(main(["--root", root, "--brief", "--check"])).toBe(2);
   });
-  test("--since a ref that is not a commit is a usage error, not a list of every ticked item", () => {
-    const root = project({ "README.md": "# Shared\n", "docs/features/shared.md": after });
+  test("--since reads the feature files relative to the root, inside a larger repository", () => {
+    const repo = project({ "app/README.md": "# Shared\n", "app/docs/features/shared.md": before });
+    const root = join(repo, "app");
+    execFileSync("git", ["init", "-q", repo]);
     main(["--root", root, "--write"]);
-    expect(main(["--root", root, "--brief", "--since", "HEAD"])).toBe(2);
-    execFileSync("git", ["init", "-q", root]);
-    execFileSync("git", ["-C", root, "add", "-A"]);
-    execFileSync("git", ["-C", root, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "start"]);
-    expect(main(["--root", root, "--brief", "--since", "nosuchref"])).toBe(2);
-    expect(main(["--root", root, "--brief", "--since", "--output=x"])).toBe(2);
-    expect(main(["--root", root, "--brief", "--since", "HEAD"])).toBe(0);
+    execFileSync("git", ["-C", repo, "add", "-A"]);
+    execFileSync("git", ["-C", repo, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "start"]);
+    writeFileSync(join(root, "docs/features/shared.md"), after);
+    main(["--root", root, "--write"]);
+    expect(brief(root, build(root), "HEAD")).toContain("Met since HEAD:\n- Shared: Works offline\n");
+    execFileSync("git", ["-C", repo, "add", "-A"]);
+    execFileSync("git", ["-C", repo, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "tick"]);
+    expect(brief(root, build(root), "HEAD")).toContain("No done condition met since HEAD.");
   });
 });

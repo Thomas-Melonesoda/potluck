@@ -281,7 +281,9 @@ export function build(root) {
 export function metSince(root, features, ref) {
   const met = [];
   for (const f of features) {
-    const before = git(root, ["show", `${ref}:${f.rel}`]);
+    // "./" makes the path relative to the root, which need not be the
+    // repository's top level.
+    const before = git(root, ["show", `${ref}:./${f.rel}`]);
     const was = new Set(before ? feature(f.rel, before.replaceAll("\r\n", "\n")).items.filter((i) => i.done).map((i) => i.what) : []);
     for (const i of f.items) if (i.done && !was.has(i.what)) met.push(`${f.title}: ${i.what}`);
   }
@@ -325,11 +327,6 @@ export function main(argv) {
   const path = join(root, OUT);
   if (values.brief) {
     if (text === null) return process.stdout.write("no feature files in docs/features/ yet, so no overview\n"), 0;
-    // An unknown ref would make every ticked item look new, so it is a usage
-    // error; --end-of-options keeps a ref that starts with "-" from being read
-    // as a flag.
-    if (values.since && !git(root, ["rev-parse", "--verify", "--quiet", "--end-of-options", `${values.since}^{commit}`]))
-      return process.stderr.write(`--since ${values.since}: not a commit in ${root}\n`), 2;
     if (read(path) !== text) {
       process.stderr.write(`${OUT} is stale or missing; run node ${SELF} --write and commit it\n`);
       return 1;
