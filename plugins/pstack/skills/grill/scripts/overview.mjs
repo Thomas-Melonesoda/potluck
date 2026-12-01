@@ -71,11 +71,17 @@ const git = (root, args) => {
     return "";
   }
 };
-export function fallbackName(root) {
+// A package.json that does not parse names nothing, so the next source is tried.
+const packageName = (root) => {
   try {
-    const name = JSON.parse(read(join(root, "package.json")) ?? "null")?.name;
-    if (typeof name === "string" && name.trim()) return name.trim();
-  } catch {}
+    return JSON.parse(read(join(root, "package.json")) ?? "null")?.name;
+  } catch {
+    return undefined;
+  }
+};
+export function fallbackName(root) {
+  const name = packageName(root);
+  if (typeof name === "string" && name.trim()) return name.trim();
   const pyproject = read(join(root, "pyproject.toml"));
   if (pyproject) {
     let section = "";

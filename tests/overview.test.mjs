@@ -230,6 +230,9 @@ describe("the title names the project (S4-R10)", () => {
     const bare = project(FEATURE);
     expect(build(bare).text).toContain(`# ${bare.split("/").pop()}: overview\n`);
   });
+  test("a package.json that does not parse is skipped, not fatal", () => {
+    expect(build(project({ ...FEATURE, "package.json": "{not json", "pyproject.toml": '[project]\nname = "from-pyproject"\n' })).text).toContain("# from-pyproject: overview\n");
+  });
   test("a README title wins over package.json", () => {
     expect(build(project({ ...FEATURE, "README.md": "# Real name\n", "package.json": '{"name":"pkg"}' })).text).toContain("# Real name: overview\n");
   });
