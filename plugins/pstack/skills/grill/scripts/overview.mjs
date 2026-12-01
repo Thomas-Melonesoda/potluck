@@ -10,7 +10,8 @@
 //                                               the short form for a reply at the end
 //                                               of a stage (row R8): the progress line,
 //                                               the items met since <ref>, and where the
-//                                               full overview is; exit 1 if it is stale
+//                                               full overview is; exit 1 if it is stale,
+//                                               exit 2 if <ref> is not a commit
 //
 // Sources (row R1): docs/features/*.md, GLOSSARY.md, CONSTRAINTS.md,
 // docs/adr/*.md, docs/rulings.md, and the README's title and first paragraph
@@ -310,6 +311,11 @@ export function main(argv) {
   if ([values.write, values.check, values.brief].filter(Boolean).length > 1) return process.stderr.write("use one of --write, --check, or --brief\n"), 2;
   if (values.since && !values.brief) return process.stderr.write("--since goes with --brief\n"), 2;
   const root = values.root ?? process.cwd();
+  // A ref git cannot resolve would read every file as absent at <ref> and
+  // report every ticked item as newly met, so it is an error, not an answer.
+  if (values.since && (values.since.startsWith("-") || !git(root, ["rev-parse", "--verify", "--quiet", `${values.since}^{commit}`]))) {
+    return process.stderr.write(`--since ${values.since} is not a commit in this repository\n`), 2;
+  }
   const built = build(root);
   const { text, problems } = built;
   if (problems.length) {

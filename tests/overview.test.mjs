@@ -271,6 +271,18 @@ describe("--brief, the stage-end form (S4-R8)", () => {
     commit(root, "tick");
     expect(brief(root, build(root), "HEAD")).toBe('1 feature; 1 of 2 done conditions met with proof.\nNo done condition met since HEAD.\nFull overview: docs/overview.md (say "show me the overview" to see it).\n');
   });
+  test("--since with a ref that does not resolve exits 2 instead of claiming every ticked item", () => {
+    const root = project({ "README.md": "# Shared\n", "docs/features/shared.md": after });
+    execFileSync("git", ["init", "-q", root]);
+    main(["--root", root, "--write"]);
+    commit(root, "start");
+    expect(main(["--root", root, "--brief", "--since", "nosuchref"])).toBe(2);
+    expect(main(["--root", root, "--brief", "--since", "--output=x"])).toBe(2);
+    expect(main(["--root", root, "--brief", "--since", "HEAD"])).toBe(0);
+    const bare = project({ "README.md": "# Shared\n", "docs/features/shared.md": after });
+    main(["--root", bare, "--write"]);
+    expect(main(["--root", bare, "--brief", "--since", "HEAD"])).toBe(2);
+  });
   test("a stale overview fails --brief, and --since needs --brief", () => {
     const root = project({ "README.md": "# Shared\n", "docs/features/shared.md": before });
     expect(main(["--root", root, "--brief"])).toBe(1);
