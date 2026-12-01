@@ -27,7 +27,7 @@
 //
 // The headings follow the sources' language (row R9): Chinese when the sources
 // hold at least as many Han characters as Latin words, counted outside code
-// spans, link targets, and URLs; English otherwise. The title names the
+// blocks and spans, link targets, and URLs; English otherwise. The title names the
 // project (row R10): the README's "# " title, else the name in package.json,
 // else pyproject.toml's, else the origin remote's repository, else the folder.
 
@@ -101,7 +101,7 @@ export function fallbackName(root) {
 
 // Row R9: which language the fixed words of the overview are in.
 export function language(texts) {
-  const prose = texts.join("\n").replace(/`[^`\n]*`/g, " ").replace(/\]\([^)]*\)/g, "]").replace(/https?:\/\/\S+/g, " ");
+  const prose = texts.join("\n").replace(/^(```|~~~)[^\n]*\n[\s\S]*?^\1[^\n]*$/gm, " ").replace(/`[^`\n]*`/g, " ").replace(/\]\([^)]*\)/g, "]").replace(/https?:\/\/\S+/g, " ");
   const han = (prose.match(/\p{Script=Han}/gu) ?? []).length;
   const latin = (prose.match(/[A-Za-z]+/g) ?? []).length;
   return han > 0 && han >= latin ? "zh" : "en";
@@ -325,6 +325,11 @@ export function main(argv) {
   const path = join(root, OUT);
   if (values.brief) {
     if (text === null) return process.stdout.write("no feature files in docs/features/ yet, so no overview\n"), 0;
+    // An unknown ref would make every ticked item look new, so it is a usage
+    // error; --end-of-options keeps a ref that starts with "-" from being read
+    // as a flag.
+    if (values.since && !git(root, ["rev-parse", "--verify", "--quiet", "--end-of-options", `${values.since}^{commit}`]))
+      return process.stderr.write(`--since ${values.since}: not a commit in ${root}\n`), 2;
     if (read(path) !== text) {
       process.stderr.write(`${OUT} is stale or missing; run node ${SELF} --write and commit it\n`);
       return 1;

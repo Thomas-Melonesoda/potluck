@@ -218,6 +218,7 @@ describe("headings follow the sources' language (S4-R9)", () => {
     expect(language(["See [the guide](https://example.com/some/long/english/path) for more about it."])).toBe("en");
     expect(language(["Mostly English words here, with 一 Han character."])).toBe("en");
     expect(language([""])).toBe("en");
+    expect(language(["一个功能，说明在这里。\n\n```js\nconst some = english.words + in + a + fenced + code + block;\nreturn every.one.of.them;\n```\n"])).toBe("zh");
   });
 });
 
@@ -290,5 +291,16 @@ describe("--brief, the stage-end form (S4-R8)", () => {
     expect(main(["--root", root, "--brief"])).toBe(0);
     expect(main(["--root", root, "--since", "HEAD"])).toBe(2);
     expect(main(["--root", root, "--brief", "--check"])).toBe(2);
+  });
+  test("--since a ref that is not a commit is a usage error, not a list of every ticked item", () => {
+    const root = project({ "README.md": "# Shared\n", "docs/features/shared.md": after });
+    main(["--root", root, "--write"]);
+    expect(main(["--root", root, "--brief", "--since", "HEAD"])).toBe(2);
+    execFileSync("git", ["init", "-q", root]);
+    execFileSync("git", ["-C", root, "add", "-A"]);
+    execFileSync("git", ["-C", root, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "start"]);
+    expect(main(["--root", root, "--brief", "--since", "nosuchref"])).toBe(2);
+    expect(main(["--root", root, "--brief", "--since", "--output=x"])).toBe(2);
+    expect(main(["--root", root, "--brief", "--since", "HEAD"])).toBe(0);
   });
 });
