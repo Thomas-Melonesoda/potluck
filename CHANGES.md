@@ -2,6 +2,10 @@
 
 This file is the release changelog, with one `## <version> - <title>` entry per release, newest first. The Cursor-to-Claude rewrite rules live in [`tools/substitutions.json`](tools/substitutions.json), and the [sync boundary](CONTRIBUTING.md#the-sync-boundary) in `CONTRIBUTING.md` defines how a change to upstream's skill content is declared.
 
+## Unreleased
+
+- **Claude Code says when Codex is not running potluck's hooks.** A second SessionStart hook on Claude Code, `hooks/codex-trust-check.mjs`, reads Codex's `config.toml` and its copy of potluck, computes the plugin's content hash the way Codex does, and, when the stored approval no longer matches or was never given, tells the user to run `codex` in a terminal and choose "Trust all and continue" (#96). It reads local files only, starts no Codex process, never changes Codex's trust, and stays off under `PSTACK_SESSION_HOOK=off`.
+
 ## 0.9.153 - /reframe, the overview on request, two fix rounds in Shipping, watch-pr from Michael, a repo-wide conflict-marker check, and dependency fixes
 
 - **minimatch 11.0.8 and ws 8.23.0 in the Pi test copy.** `plugins/package.json` overrides both, as #109 did for cross-spawn, to clear the OSV scan's GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4 and GHSA-hqmv-qgp3-jx75 (minimatch 11.0.3) and GHSA-37g9-w4hg-h9qr (ws 8.22.1). The copy is only loaded by `tests/pi/`; users never download it.

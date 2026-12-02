@@ -10,6 +10,17 @@
             "statusMessage": "Loading pstack routing"
           }
         ]
+      },
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${CLAUDE_PLUGIN_ROOT}/hooks/codex-trust-check.sh\"",
+            "timeout": 15,
+            "statusMessage": "Checking Codex's potluck hooks"
+          }
+        ]
       }
     ],
     "PreToolUse": [
