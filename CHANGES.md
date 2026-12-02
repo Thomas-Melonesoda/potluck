@@ -2,7 +2,7 @@
 
 This file is the release changelog, with one `## <version> - <title>` entry per release, newest first. The Cursor-to-Claude rewrite rules live in [`tools/substitutions.json`](tools/substitutions.json), and the [sync boundary](CONTRIBUTING.md#the-sync-boundary) in `CONTRIBUTING.md` defines how a change to upstream's skill content is declared.
 
-## Unreleased
+## 0.9.154 - Claude Code says when Codex is not running potluck's hooks
 
 - **Claude Code says when Codex is not running potluck's hooks.** A second SessionStart hook on Claude Code, `hooks/codex-trust-check.mjs`, reads Codex's `config.toml` and its copy of potluck, computes the plugin's content hash the way Codex does, and, when the stored approval no longer matches or was never given, tells the user to run `codex` in a terminal and choose "Trust all and continue" (#96). It reads local files only, starts no Codex process, never changes Codex's trust, and stays off under `PSTACK_SESSION_HOOK=off`.
 
