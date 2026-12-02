@@ -15,11 +15,11 @@ Still missing: the other two cases never ran. The merge gate script #50 changed 
 
 The owner asked for this record in their written answers to the stage 5 round 2 and 3 questions (root decision, 2026-11-24): "#50 这次两条没做到就合并了，在决定日志里记一笔违规，写明后来补跑了哪些、还缺哪些" (Chinese: #50 merged with two conditions unmet; record a violation saying what was run afterwards and what is still missing).
 
-## #102, 2026-11-28
+## #102, 2026-11-29
 
-[#102](https://github.com/Thomas-Melonesoda/potluck/pull/102) (`02a2674`, "Sync to upstream ca782ed, add /reframe") merged one second after a `FAIL` verdict on the head it merged:
+[#102](https://github.com/Thomas-Melonesoda/potluck/pull/102) (`02a2674`, "Sync to upstream ca782ed (v0.15.48), add /reframe") merged one second after a `FAIL` verdict on the head it merged:
 
-- **Merged against the newest verdict.** Two verifiers checked head `8d6fc59`. The first set `potluck/verdict` to success at 02:53:48 UTC. The second set it to failure at 03:03:48, because `tools/upstream.json` pinned pstack to the short SHA `ca782ed`. The root agent merged at 03:03:49 on the first verdict, while the second verifier it had started was still running, so condition 5 did not hold at the moment of the merge.
+- **Merged against the newest verdict.** Two verifiers checked head `8d6fc59`. The first set `potluck/verdict` to success at 02:53:48 UTC. The second set it to failure at 03:03:48, because `tools/upstream.json` pinned pstack to the short SHA `ca782ed`. The root agent merged at 03:03:49 UTC on the first verdict, while the second verifier it had started was still running, so condition 5 did not hold at the moment of the merge.
 
 Made up afterwards: [#105](https://github.com/Thomas-Melonesoda/potluck/pull/105) (`ff9f814`) wrote the full SHA and made `tools/sync.mjs` write the full SHA it resolves, with a test, after an independent `PASS` and green CI. The guide paragraph the first verifier noted came in [#104](https://github.com/Thomas-Melonesoda/potluck/pull/104).
 
