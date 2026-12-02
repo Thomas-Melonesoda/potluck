@@ -61,6 +61,15 @@ export function contentHash(root) {
   return `sha256:${hash.digest("hex")}`;
 }
 
+// A plain TOML value: a basic or literal string, true, false, or the bare text
+// before an inline comment.
+function tomlValue(text) {
+  const quoted = text.match(/^"((?:[^"\\]|\\.)*)"/) ?? text.match(/^'([^']*)'/);
+  if (quoted) return quoted[1];
+  const bare = text.replace(/\s*#.*$/, "");
+  return bare === "true" ? true : bare === "false" ? false : bare;
+}
+
 // The tables of config.toml this needs: `[plugins."<id>"]` and
 // `[hooks.state."<key>"]`, each with its plain `key = value` lines.
 export function readTables(text) {
@@ -68,10 +77,10 @@ export function readTables(text) {
   let current = null;
   for (const raw of text.split("\n")) {
     const line = raw.trim();
-    const header = line.match(/^\[(plugins|hooks\.state)\."([^"]+)"\]$/);
+    const header = line.match(/^\[\s*(plugins|hooks\.state)\.(?:"([^"]+)"|'([^']+)')\s*\](?:\s*#.*)?$/);
     if (header) {
       current = {};
-      tables.set(`${header[1]}:${header[2]}`, current);
+      tables.set(`${header[1]}:${header[2] ?? header[3]}`, current);
       continue;
     }
     if (line.startsWith("[")) {
@@ -80,8 +89,7 @@ export function readTables(text) {
     }
     const pair = current && line.match(/^([A-Za-z0-9_]+)\s*=\s*(.+)$/);
     if (!pair) continue;
-    const value = pair[2].trim();
-    current[pair[1]] = value === "true" ? true : value === "false" ? false : value.replace(/^"(.*)"$/, "$1");
+    current[pair[1]] = tomlValue(pair[2].trim());
   }
   return tables;
 }
@@ -128,26 +136,28 @@ export function check(env = process.env) {
   }
   const off = [];
   let checked = false;
+  // Codex runs one version folder; a leftover older folder must not raise an
+  // alarm, so a hook counts as trusted when any folder's hash matches.
   for (const marketplace of list(join(home, "plugins", "cache"))) {
     const pluginId = `pstack@${marketplace}`;
     if (tables.get(`plugins:${pluginId}`)?.enabled !== true) continue;
+    const hashes = new Set();
+    const keys = new Map();
     for (const version of list(join(home, "plugins", "cache", marketplace, "pstack"))) {
       const versionDir = join(home, "plugins", "cache", marketplace, "pstack", version);
-      let keys;
-      let current;
       try {
-        keys = hookKeys(pluginId, versionDir);
-        current = contentHash(versionDir);
+        for (const hook of hookKeys(pluginId, versionDir)) keys.set(hook.key, hook.event);
+        hashes.add(contentHash(versionDir));
       } catch {
         continue;
       }
-      for (const { event, key } of keys) {
-        const state = tables.get(`hooks.state:${key}`);
-        if (state?.enabled === false) continue;
-        checked = true;
-        if (!state?.trusted_hash) off.push({ event, status: "untrusted" });
-        else if (state.trusted_content_hash && state.trusted_content_hash !== current) off.push({ event, status: "modified" });
-      }
+    }
+    for (const [key, event] of keys) {
+      const state = tables.get(`hooks.state:${key}`);
+      if (state?.enabled === false) continue;
+      checked = true;
+      if (!state?.trusted_hash) off.push({ event, status: "untrusted" });
+      else if (state.trusted_content_hash && !hashes.has(state.trusted_content_hash)) off.push({ event, status: "modified" });
     }
   }
   return checked ? off : null;

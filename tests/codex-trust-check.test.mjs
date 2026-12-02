@@ -81,9 +81,21 @@ describe("readTables", () => {
     expect(tables.get("hooks.state:k")).toEqual({ trusted_hash: "sha256:x", enabled: false });
     expect(tables.size).toBe(2);
   });
+
+  test("reads literal strings, inline comments, and spaced headers as TOML does", () => {
+    const tables = readTables("[ plugins.'p@m' ] # note\nenabled = true # on\n[hooks.state.\"k\"]\ntrusted_content_hash = 'sha256:x' # set\n");
+    expect(tables.get("plugins:p@m")).toEqual({ enabled: true });
+    expect(tables.get("hooks.state:k")).toEqual({ trusted_content_hash: "sha256:x" });
+  });
 });
 
 describe("check", () => {
+  test("does not raise an alarm for a leftover older version folder", () => {
+    const { home } = codexHome();
+    plugin(join(home, "plugins", "cache", "potluck", "pstack", "0.9.0"), "old");
+    expect(check({ CODEX_HOME: home })).toEqual([]);
+  });
+
   test("is empty when every hook is trusted at the current contents", () => {
     const { home } = codexHome();
     expect(check({ CODEX_HOME: home })).toEqual([]);
