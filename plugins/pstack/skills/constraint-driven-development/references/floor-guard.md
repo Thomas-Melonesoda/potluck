@@ -101,13 +101,19 @@ const diff = tracked + '\n' + untracked;
 // Walk the diff. `---` and `+++` are file headers only between a file's `diff` line and its first
 // `@@` hunk; inside a hunk every line is content, so an added `++i` (shown as `+++i`) or a removed
 // `-- comment` is a change, not a header. Both headers name the file, so a deletion
-// (`+++ /dev/null`) keeps its name. git ends a name that holds a space with a tab.
+// (`+++ /dev/null`) keeps its name. git ends a name that holds a space with a tab. Each
+// `@@ -old +new @@` header sets the line numbers, so a finding can name its location without
+// repeating the line's text.
 const added = [], removed = [], deleted = [];
 const pathOf = (s) => s.replace(/^[ab]\//, '').replace(/\t$/, '');
-let file = '', oldFile = '', inHeader = false;
+let file = '', oldFile = '', inHeader = false, oldLine = 0, newLine = 0;
 for (const line of diff.split('\n')) {
   if (line.startsWith('diff ')) inHeader = true;
-  else if (line.startsWith('@@')) inHeader = false;
+  else if (line.startsWith('@@')) {
+    inHeader = false;
+    const m = /^@@ -(\d+)(?:,\d+)? \+(\d+)/.exec(line);
+    if (m) { oldLine = Number(m[1]); newLine = Number(m[2]); }
+  }
   else if (inHeader) {
     if (line.startsWith('--- ')) oldFile = pathOf(line.slice(4));
     else if (line.startsWith('+++ ')) {
@@ -117,12 +123,17 @@ for (const line of diff.split('\n')) {
     }
   }
   else if (kept.has(file)) continue;
-  else if (line.startsWith('+')) added.push({ file, text: line.slice(1) });
-  else if (line.startsWith('-')) removed.push({ file, text: line.slice(1) });
+  else if (line.startsWith('+')) added.push({ file, line: newLine++, text: line.slice(1) });
+  else if (line.startsWith('-')) removed.push({ file, oldPath: oldFile, line: oldLine++, text: line.slice(1) });
+  else if (line.startsWith(' ')) { oldLine++; newLine++; } // context, e.g. from diff.interHunkContext
 }
 
+// A finding carries the file and line, never the line's text: a suppressed or TODO line is often
+// the one holding a secret-like value, and the report ends up in terminals and agent logs.
 const findings = [];
-const flag = (rule, f, text, max = 120) => findings.push({ rule, file: f, text: text.trim().slice(0, max) });
+const flag = (rule, where) => findings.push({ rule, where });
+const at = (l) => `${l.file}:${l.line}`; // added line, numbered in the new file
+const atBase = (l) => `${l.oldPath}:${l.line} (removed)`; // removed line, named and numbered as in the base
 const isTest = (f) => /\.(test|spec)\.|_test\.|test_|Tests\.swift$/.test(f);
 const isConstraints = (f) => /CONSTRAINTS\.md$/.test(f);
 // Only plain Markdown goes unchecked: it describes these moves and runs none of them. Every other
@@ -139,10 +150,10 @@ const STUBS = /throw new (Error|NotImplemented).*[Nn]ot implemented|catch\s*\(\w
 // 2. A test made easier (added skips).
 const SKIPS = /\.(skip|todo)\b|\bxit\(|\bxdescribe\(|@pytest\.mark\.skip|t\.Skip\(|\bXCTSkip(?:If|Unless)?\s*\(/;
 
-for (const { file, text } of added.filter((l) => checked(l.file))) {
-  if (SUPPRESSIONS.test(text)) flag('silenced-checker', file, text);
-  if (STUBS.test(text)) flag('unfinished-work', file, text);
-  if (SKIPS.test(text)) flag('test-made-easier', file, text);
+for (const l of added.filter((l) => checked(l.file))) {
+  if (SUPPRESSIONS.test(l.text)) flag('silenced-checker', at(l));
+  if (STUBS.test(l.text)) flag('unfinished-work', at(l));
+  if (SKIPS.test(l.text)) flag('test-made-easier', at(l));
 }
 // 5. A new exception lowers a bar that already exists. The first CONSTRAINTS.md in a repository
 // sets the bar, so its rows, exceptions included, are the bar itself. The bar exists if the branch
@@ -152,12 +163,12 @@ const hadBar = [mergeBase, base].some((rev) => {
   if (files === null) bail('could not list the files at ' + rev);
   return files.split('\0').some(isConstraints);
 });
-for (const { file, text } of added) if (hadBar && isConstraints(file) && /^\| *(W|E)\d+ *\|/.test(text)) flag('new-exception', file, text);
+for (const l of added) if (hadBar && isConstraints(l.file) && /^\| *(W|E)\d+ *\|/.test(l.text)) flag('new-exception', at(l));
 
 // 2b. A test file deleted (one renamed to a name its runner still reads is only renamed).
 const ASSERTION = /\b(expect|assert|should)\b|\bXCTAssert|\bXCTFail\b|#require\b/;
 const isTestFile = (f) => isTest(f) && checked(f);
-for (const f of deleted) if (isTestFile(f)) flag('test-deleted', f, 'file deleted');
+for (const f of deleted) if (isTestFile(f)) flag('test-deleted', `${f} (file deleted)`);
 
 // An assertion removed from a test file that still exists, too. One added back unchanged in the
 // same file moved, which can carry it into dead code. Otherwise it pairs, in order, with an
@@ -169,13 +180,13 @@ const inTest = (l) => isTestFile(l.file) && !deleted.includes(l.file) && ASSERTI
 const assertsAdded = added.filter(inTest);
 const unmoved = removed.filter(inTest).filter((r) => {
   const i = assertsAdded.findIndex((a) => a.file === r.file && a.text.trim() === r.text.trim());
-  if (i > -1) flag('assertion-moved', r.file, assertsAdded.splice(i, 1)[0].text);
+  if (i > -1) flag('assertion-moved', `${atBase(r)} -> ${at(assertsAdded.splice(i, 1)[0])}`);
   return i < 0;
 });
 for (const r of unmoved) {
   const i = assertsAdded.findIndex((a) => a.file === r.file && !isComment(a.text));
-  if (i < 0) flag('assertion-removed', r.file, r.text);
-  else flag('assertion-changed', r.file, r.text.trim().slice(0, 100) + '  ->  ' + assertsAdded.splice(i, 1)[0].text.trim().slice(0, 100), 210);
+  if (i < 0) flag('assertion-removed', atBase(r));
+  else flag('assertion-changed', `${atBase(r)} -> ${at(assertsAdded.splice(i, 1)[0])}`);
 }
 
 // 2d. A test step removed from CI configuration: a removed line that runs the tests, with no
@@ -191,11 +202,11 @@ const testRun = (t) => {
   return null;
 };
 const runsAdded = added.filter((l) => isCI(l.file) && checked(l.file)).map((l) => testRun(l.text)).filter(Boolean);
-for (const { file, text } of removed.filter((l) => isCI(l.file) && checked(l.file))) {
-  const run = testRun(text);
+for (const l of removed.filter((l) => isCI(l.file) && checked(l.file))) {
+  const run = testRun(l.text);
   if (!run) continue;
   const i = runsAdded.indexOf(run);
-  if (i < 0) flag('ci-test-removed', file, text);
+  if (i < 0) flag('ci-test-removed', atBase(l));
   else runsAdded.splice(i, 1);
 }
 
@@ -272,7 +283,7 @@ for (const f of new Set([...added, ...removed].map((l) => l.file).filter(isConst
     const key = fenced || /^\s/.test(t) ? null : ruleKey(t);
     if (key && !isSeparator(t) && !(t.startsWith('|') && isSeparator(lines[i + 1] ?? ''))) at.set(key, [...(at.get(key) ?? []), i + 1]);
   });
-  for (const [key, n] of at) if (n.length > 1) flag('duplicate-rule', f, `"${key}" names ${n.length} rules (lines ${n.join(', ')}); rule names must be unique`);
+  for (const [key, n] of at) if (n.length > 1) flag('duplicate-rule', `${f}:${n.join(', ')} (${n.length} rules share one name; rule names must be unique)`);
 }
 const removedRules = removed.filter((l) => isConstraints(l.file) && ruleKey(l.text) !== null);
 const addedRules = added.filter((l) => isConstraints(l.file) && ruleKey(l.text) !== null);
@@ -285,17 +296,17 @@ const pairs = removedRules.map((r) => ({ r, a: claimCounterpart(r, { sameForm: t
 for (const p of pairs) p.a ??= claimCounterpart(p.r, { sameForm: false });
 for (const { r, a } of pairs) {
   if (!a) {
-    if (!isException(r.text)) flag('rule-removed', r.file, r.text); // dropping an exception tightens: silent
+    if (!isException(r.text)) flag('rule-removed', atBase(r)); // dropping an exception tightens: silent
     continue;
   }
   // Every change the English reading reports is reported; the Chinese reading may add one.
   const verdict = compare(r.text, a.text, true) ?? compare(r.text, a.text, false);
-  if (verdict) flag(verdict, r.file, r.text + '  ->  ' + a.text);
+  if (verdict) flag(verdict, `${atBase(r)} -> ${at(a)}`);
 }
 
 if (findings.length === 0) { console.log('floor-guard: clean'); process.exit(0); }
 console.error('floor-guard: ' + findings.length + ' floor violation(s):');
-for (const f of findings) console.error(`  [${f.rule}] ${f.file}: ${f.text}`);
+for (const f of findings) console.error(`  [${f.rule}] ${f.where}`);
 if (findings.some((f) => f.rule === 'rule-removed')) {
   console.error('\nA rule-removed finding can also mean the rule\'s label changed: rename a rule in one commit and change its thresholds in another.');
 }

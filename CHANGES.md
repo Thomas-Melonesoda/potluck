@@ -2,6 +2,12 @@
 
 This file is the release changelog, with one `## <version> - <title>` entry per release, newest first. The Cursor-to-Claude rewrite rules live in [`tools/substitutions.json`](tools/substitutions.json), and the [sync boundary](CONTRIBUTING.md#the-sync-boundary) in `CONTRIBUTING.md` defines how a change to upstream's skill content is declared.
 
+## Unreleased
+
+- **Floor findings name the file and line, not the line's text.** Hand-merged Addy Osmani's floor-guard change of 2026-11-20 (agent-skills e997ac5) into potluck's forked `floor-guard.md`: every finding, potluck's own kinds included (`assertion-changed`, `assertion-moved`, `ci-test-removed`, `duplicate-rule`, and the threshold findings), now prints `file:line`, a removed line as `file:line (removed)`, a pair as `before -> after`, and never the line itself. A suppressed or unfinished line is often the one holding a secret-like value, and the report reaches terminals, CI logs, and agent transcripts. The co-sign fingerprint is now taken over these locations; it is still bound to the head. `tests/floor.test.mjs` checks the new form, and a new case fails if a finding prints a value from the line.
+- **Glossary terms inside a definition are bold.** Synced Matt Pocock's `domain-modeling` to fe3b143: a definition that mentions another glossary term writes it as `**Order**` and says how the two relate.
+- **A changed decision gets a new ADR, and the old one stays.** The same sync adds Matt's "When a decision changes" section: write a new ADR for the new decision and list the old approach in its Considered Options. Matt's text also deletes the old ADR and drops the Status field; potluck keeps both, marking the old ADR `superseded by ADR-NNNN`, as `docs/project-docs.md` already required. `ADR-FORMAT.md` is now a policy fork (S4-M4).
+
 ## 0.9.154 - Claude Code says when Codex is not running potluck's hooks
 
 - **Claude Code says when Codex is not running potluck's hooks.** A second SessionStart hook on Claude Code, `hooks/codex-trust-check.mjs`, reads Codex's `config.toml` and its copy of potluck, computes the plugin's content hash the way Codex does, and, when the stored approval no longer matches or was never given, tells the user to run `codex` in a terminal and choose "Trust all and continue" (#96). It reads local files only, starts no Codex process, never changes Codex's trust, and stays off under `PSTACK_SESSION_HOOK=off`.
