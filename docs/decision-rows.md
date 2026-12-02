@@ -47,7 +47,7 @@ Michael's files. potluck changed the six texts marked (#40) in that PR, to route
 | S4-R9, S4-R10 | Overview headings in the sources' language, and a title that names the project / 总览标题跟着来源语言，标题带项目名 | `skills/grill/scripts/overview.mjs`, potluck's own. The name falls back from the README title to package.json, pyproject.toml, the origin remote's repository, then the folder / 项目名依次取 README 标题、package.json、pyproject.toml、origin 远端的仓库名、文件夹名 | `tests/overview.test.mjs` |
 | S4-R6 | Project documents guide / 项目文档指南 | `docs/project-docs.md`, `docs/project-docs.zh-CN.md`, potluck's own; its questions in `skills/grill/SKILL.md` | `tests/potluck-rules.test.mjs`; #24 |
 | S4-M3 | Glossary format / 术语表格式 | `skills/domain-modeling/GLOSSARY-FORMAT.md`, synced from Matt Pocock (the skill's description, a borrow, is in `decisions.md`) | The sync; #17 |
-| S4-M4 | Decision record (ADR) format / 决定记录格式 | `skills/domain-modeling/ADR-FORMAT.md`, synced | The sync; #17 |
+| S4-M4 | Decision record (ADR) format / 决定记录格式 | `skills/domain-modeling/ADR-FORMAT.md`, synced; its superseded-record rule is a fork, in `decisions.md` too | The sync; #17 |
 | S4-M7 | `prototype` | `skills/prototype/`, synced | The sync; #17 |
 | S4-M10 | `wizard` | `skills/wizard/`, synced | The sync; #17 |
 | S4-M11 | Git guardrail / git 护栏 | `hooks/git-guardrail.mjs`, `hooks/git-guardrail.sh`, potluck's own, registered in `hooks/hooks.json` and `hooks/codex-hooks.json` | `tests/git-guardrail.test.mjs`; #16, #33, #41, #44, #45, #54 |

@@ -13,7 +13,7 @@ potluck 和各上游不一样的每一处，以及原因和决定。由 [`tools/
 
 A choice of Lauren's way or a compromise is a decision; the file may still hold pstack-claude's text until the stage that applies it, which [the roadmap](roadmap.md) tracks. / 选了 Lauren 的或折中，表示已经定了；在 [路线图](roadmap.md) 里对应的阶段完成前，文件内容可能还是 pstack-claude 的。
 
-61 entries / 共 61 条.
+62 entries / 共 62 条.
 
 ## Files from cursor/plugins (Lauren Tan's pstack and Cursor's kits) / 来自 cursor/plugins 的文件（Lauren Tan 的 pstack 和 Cursor 的组件）
 
@@ -84,6 +84,7 @@ A choice of Lauren's way or a compromise is a decision; the file may still hold 
 | File / 文件 | Row / 行号 | Choice / 选择 | Kind / 类型 | Why / 原因 | Ruling / 裁定 | Decided / 日期 |
 | --- | --- | --- | --- | --- | --- | --- |
 | `plugins/pstack/skills/domain-modeling/SKILL.md` | S4-M3, S4-D8 | compromise / 折中 | borrow / 借用 | Adds to the description the two cases the skill's body handles, one word used for two different things and several words for one, and naming or defining the project's terms. With poteto-mode naming its route, eval layer 2, which reads descriptions only, still ranked the skill's own case 14th; with this description it ranks first. | Route the three skills with unstable triggers in poteto-mode first and measure with eval layer 2; for one still unstable, fork Matt's or Addy's description as a borrow (stage 5 issue 14).<br>触发不稳定的三个 skill 先在 poteto-mode 里写明路由，再用 eval 第 2 层量；仍然不稳的，分叉改 Matt 或 Addy 的描述，登记为借用（阶段 5 第 14 条）。 | 2026-11-23 |
+| `plugins/pstack/skills/domain-modeling/ADR-FORMAT.md` | S4-M4 | compromise / 折中 | policy / 政策 | Keeps the Status frontmatter and, when the code moves on from a decision, has the new ADR name the old approach while the old ADR stays in place marked superseded, where upstream deletes it and leaves it to Git history. | Take Matt's new ADR for a changed decision, with the old approach in its Considered Options, but keep the old ADR marked superseded, as docs/project-docs.md already says: superseded records are marked, never edited away (the owner, 2026-12-02).<br>采用 Matt 的做法，决定变了就写一份新 ADR，把旧做法写进考虑过的方案；但旧 ADR 保留并标成已被取代，照 docs/project-docs.md 已有的规矩：被取代的记录标出来，不删改（2026-12-02 所有者定）。 | 2026-12-02 |
 
 ## Files from Addy Osmani's agent-skills / 来自 Addy Osmani 的 agent-skills 的文件
 

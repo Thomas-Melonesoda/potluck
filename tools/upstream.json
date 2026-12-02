@@ -77,7 +77,7 @@
       "remote": "https://github.com/mattpocock/skills",
       "upstreamPath": "skills/engineering/domain-modeling",
       "localPath": "plugins/pstack/skills/domain-modeling",
-      "sha": "abeeaf95660ba9e8b7c753eb38f441ca707a8823",
+      "sha": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
       "exclude": [
         "agents/"
       ]

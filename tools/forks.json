@@ -739,6 +739,18 @@
       "ruling": "Route the three skills with unstable triggers in poteto-mode first and measure with eval layer 2; for one still unstable, fork Matt's or Addy's description as a borrow (stage 5 issue 14).",
       "ruling_zh": "触发不稳定的三个 skill 先在 poteto-mode 里写明路由，再用 eval 第 2 层量；仍然不稳的，分叉改 Matt 或 Addy 的描述，登记为借用（阶段 5 第 14 条）。",
       "decided": "2026-11-23"
+    },
+    "plugins/pstack/skills/domain-modeling/ADR-FORMAT.md": {
+      "kind": "policy",
+      "why": "Keeps the Status frontmatter and, when the code moves on from a decision, has the new ADR name the old approach while the old ADR stays in place marked superseded, where upstream deletes it and leaves it to Git history.",
+      "since": "0.9.155",
+      "upstream": "not-proposed",
+      "source": "matt",
+      "choice": "compromise",
+      "row": "S4-M4",
+      "ruling": "Take Matt's new ADR for a changed decision, with the old approach in its Considered Options, but keep the old ADR marked superseded, as docs/project-docs.md already says: superseded records are marked, never edited away (the owner, 2026-12-02).",
+      "ruling_zh": "采用 Matt 的做法，决定变了就写一份新 ADR，把旧做法写进考虑过的方案；但旧 ADR 保留并标成已被取代，照 docs/project-docs.md 已有的规矩：被取代的记录标出来，不删改（2026-12-02 所有者定）。",
+      "decided": "2026-12-02"
     }
   }
 }
