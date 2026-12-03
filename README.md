@@ -2,9 +2,13 @@
 
 **English** | [中文](README.zh-CN.md)
 
-potluck is an open-source agent workflow system. It aims for full agent autonomy and a complete system at the same time, so that people who do not review code or design architecture (product managers, designers, anyone) can still get verified work out of an agent.
+potluck is a plugin for AI coding agents (Claude Code, Codex, and others). You tell it what you want built or fixed, and it plans the work, writes the code, tests it, has a second agent check it, and merges it once every check passes. It is meant for people who do not read code or design architecture, such as product managers and designers, so the checks do the job a human reviewer would.
 
-It is a potluck of four open-source projects:
+In one line: potluck is Lauren Tan's pstack with extra safety rails, so you can leave the agent working and trust what it merges without reading the code yourself.
+
+## Where it comes from
+
+potluck is a "potluck" of four open-source projects:
 
 | Source | What potluck takes from it |
 | --- | --- |
@@ -13,9 +17,23 @@ It is a potluck of four open-source projects:
 | Matt Pocock's [skills](https://github.com/mattpocock/skills) | `prototype`, `wizard`, and `domain-modeling` (glossary and decision-record formats), synced from upstream, and the question method behind potluck's `grill`. |
 | Addy Osmani's [agent-skills](https://github.com/addyosmani/agent-skills) | `constraint-driven-development` (`CONSTRAINTS.md` and the always-on quality floor), synced from upstream, and the idea behind potluck's layered skill evals. |
 
-Each place where potluck differs from its upstreams is declared in [`tools/forks.json`](tools/forks.json).
+## How potluck differs from Lauren's pstack
 
-> **Status: under construction.** This repository builds on Michael Denyer's pstack-claude v0.9.146. The plugin still installs under its internal ID `pstack`, and skills keep their upstream names (such as `poteto-mode`) to keep syncing cheap. Stage 3's policy changes, stage 4's borrowed skills, and most of stage 6 are in: see the [roadmap](docs/roadmap.md), and [decisions](docs/decisions.md) for every difference from an upstream.
+Lauren's pstack is the brain: how the agent plans, delegates, and proves its work. potluck keeps all of that and changes what happens around it. In plain terms:
+
+1. **Merging is guarded more tightly.** In Lauren's design the agent already merges its own PRs one at a time, after an agent that did not write the code verifies them. potluck adds rails: the verdict is recorded on the exact commit that was checked, the merge is pinned to that commit and never left to auto-merge, and CI must be green. A PR that still fails after two rounds of fixes becomes a draft instead of being forced through. Changing an existing test's assertion fails CI until the lead agent signs off in a PR comment. A repository with no CI can be set to wait for you to merge.
+2. **A quality floor runs on every PR** (from Addy Osmani). CI looks for skipped tests, deleted assertions, and new "ignore this error" markers. The check runs the copy on the branch the PR merges into (normally `main`), so a PR cannot edit its own gate, and it reports only file and line, so a secret on that line never lands in a log.
+3. **Evidence is stricter** (from Michael Denyer). A report quotes the decisive lines of the failing and passing output and trusts the real exit status, not truncated output. A new test must fail for the reason it was written to catch, not just fail. Small, well-understood fixes can skip the full design step.
+4. **Several agents can work at once.** Each code-writing agent gets its own copy of the code (a git worktree). Running agents are stopped before a commit. Cleaning up a copy backs it up first and keeps it in a trash folder for 30 days.
+5. **Pausing and picking up work.** Saving progress writes a fixed-format checkpoint that the next session reads first (from Michael). Chinese phrases such as 交接 and 存一下进度 work too, and "save progress" without "stop" saves and keeps going.
+6. **Features potluck adds:** `grill` asks what you want before a new project starts; state diagrams are attached when a change moves between states (if the drawing tool is installed); a progress overview appears at the end of each stage; [operator gates](docs/operator-gates.md) are a settings file only you can change, to make some things stricter than the default; a privacy check stops commits that hold a home folder path or an email address, and asks before publishing PR or issue text that holds one of your private terms; and the docs come in Chinese as well.
+7. **Skills from other authors:** `domain-modeling`, `prototype`, and `wizard` from Matt Pocock (superseded decision records are kept and marked, where Matt deletes them), and `constraint-driven-development` from Addy Osmani.
+8. **It runs outside Cursor.** Lauren wrote pstack for Cursor. potluck uses Michael's port, so tool names and scripts fit Claude Code, Codex, Pi, and the other harnesses below. The review and cleanup skills follow Michael's rules. A routing reminder loads at the start of each session (you can turn it off), and the model loads the principle skills itself instead of waiting for you to invoke them.
+9. **Removed:** Cursor-only pieces: `make-bot-ui`, Cursor's automations, and the Cursor team-kit skills built on Cursor's own tools, such as `control-ui` and `run-smoke-tests`. A driver skill made for each project takes their place.
+
+Every difference, file by file, with its reason and date, is declared in [`tools/forks.json`](tools/forks.json) and listed in [decisions](docs/decisions.md).
+
+> **Status: under construction.** This repository builds on Michael Denyer's pstack-claude v0.9.146. The plugin still installs under its internal ID `pstack`, and skills keep their upstream names (such as `poteto-mode`) to keep syncing cheap. Stage 3's policy changes, stage 4's borrowed skills, and most of stage 6 are in: see the [roadmap](docs/roadmap.md).
 
 Tell `poteto-mode` your goal and it will invoke the correct workflow for the task. It keeps your code concise, simple and verified.
 

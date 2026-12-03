@@ -2,7 +2,11 @@
 
 [English](README.md) | **中文**
 
-potluck 是一个开源的 agent 工作系统。它想同时做到两件事：agent 自主程度拉满，系统完整度也拉满。这样即使使用者不审代码、不做架构设计（比如产品经理、设计师，或任何人），也能从 agent 那里拿到经过验证的结果。
+potluck 是一个给 AI 写代码工具（Claude Code、Codex 等）用的插件。你告诉它要做什么或修什么，它会自己做计划、写代码、跑测试，让另一个 agent 检查一遍，所有检查都通过后再合并。它是给不看代码、不做架构设计的人用的（比如产品经理、设计师），所以本来要人来审的地方，都换成了检查。
+
+一句话说：potluck 就是 Lauren Tan 的 pstack 加上更多保险，让你可以放手让 agent 干活，不用自己读代码也能信得过它合并的东西。
+
+## 它从哪里来
 
 名字取"百家饭"的意思，它来自四个开源项目：
 
@@ -13,9 +17,23 @@ potluck 是一个开源的 agent 工作系统。它想同时做到两件事：ag
 | Matt Pocock 的 [skills](https://github.com/mattpocock/skills) | `prototype`、`wizard` 和 `domain-modeling`（术语表和决定记录的格式），从上游同步，以及 potluck `grill` 所用的提问方法。 |
 | Addy Osmani 的 [agent-skills](https://github.com/addyosmani/agent-skills) | `constraint-driven-development`（`CONSTRAINTS.md` 和始终生效的质量底线），从上游同步；potluck 分层 skill eval 的思路也来自他。 |
 
-potluck 和各上游不一样的每一处，都登记在 [`tools/forks.json`](tools/forks.json) 里。
+## 和 Lauren 的 pstack 有什么不同
 
-> **现状：施工中。** 本仓库建立在 Michael Denyer 的 pstack-claude v0.9.146 之上。插件安装后的内部 ID 仍是 `pstack`，各个 skill 也保留上游的名字（比如 `poteto-mode`），这样跟进上游更新的成本最低。阶段 3 的政策调整、阶段 4 借用的 skill 和阶段 6 的大部分都已经加进来，进度见[路线图](docs/roadmap.md)，和各上游的每一处不同见[决定记录](docs/decisions.md)。
+Lauren 的 pstack 是大脑：agent 怎么做计划、怎么分派任务、怎么证明自己做对了。potluck 把这些全部保留，改的是它周围的东西。用大白话说：
+
+1. **合并 PR 的保险更严。** Lauren 的设计里 agent 本来就会自己合并 PR，一次一个，合并前由没写这段代码的 agent 验证。potluck 再加几道：验证结论记在验证过的那一版提交上，合并只对准那一版，不用自动合并；CI 必须全部通过。修了两轮还不过的 PR 改成草稿放着，不硬修。改了已有测试的判断条件，CI 会拦下，直到主 agent 在 PR 评论里签字确认。没有 CI 的仓库，可以设成等你来合并。
+2. **每个 PR 都查质量底线**（来自 Addy Osmani）。CI 会查有没有偷偷跳过测试、删掉断言、加忽略报错的标记。这个检查用 PR 要合进的那个分支（通常是 `main`）上的版本，所以 PR 改不了查自己的那道关；发现问题只报文件名和行号，免得把那一行里的密码之类印进日志。
+3. **证据要求更严**（来自 Michael Denyer）。汇报时贴出失败和通过输出里关键的那几行，以真实的退出状态为准，不看被截断的输出。新写的测试不光要先失败，失败的原因还要和预想的一样。原因清楚的小修复可以不走完整的设计流程。
+4. **多个 agent 可以同时干活。** 每个写代码的 agent 用自己单独的一份代码副本（git worktree）。提交前先停掉还在跑的 agent。清理副本时先备份再删，删掉的放进回收目录保留 30 天。
+5. **暂停和接着做。** 存进度时写成固定格式的检查点，下次接手先读它（来自 Michael）。用中文说"交接""存一下进度"也能识别；只说存档、没说停下时，存完继续做。
+6. **potluck 自己加的功能：** `grill` 在开始新项目前先把要做什么问清楚；改动涉及状态变化时附上状态图（前提是装好了画图工具）；每个阶段结束时给你看进度总览；[操作者的门](docs/operator-gates.md)是一份只有你能改的设置文件，可以让某些事比默认更严；隐私检查会拦下含个人目录路径或邮箱地址的提交，PR 或 issue 文字里含你的私人词时先问你再发；还有中文文档。
+7. **其他作者的 skill：** Matt Pocock 的 `domain-modeling`、`prototype`、`wizard`（被取代的决定记录我们保留并标记，Matt 的做法是删掉），以及 Addy Osmani 的 `constraint-driven-development`。
+8. **不只在 Cursor 上跑。** Lauren 的 pstack 是给 Cursor 写的。potluck 用 Michael 的移植版，所以工具名和脚本都适配了 Claude Code、Codex、Pi 等工具。代码审查和清理类的 skill 用 Michael 的规则。每次开对话时会加载路由提醒（可以关掉），原则类 skill 由模型自己加载，不用等你手动调用。
+9. **去掉的：** Cursor 专用的部分：`make-bot-ui`、Cursor 的自动化任务，以及 Cursor 工具包里依赖 Cursor 自家工具的 skill，比如 `control-ui`、`run-smoke-tests`。它们的活由每个项目自己生成的驱动 skill 接手。
+
+每一处不同（逐个文件、写明原因和日期）都登记在 [`tools/forks.json`](tools/forks.json)，汇总在[决定记录](docs/decisions.md)里。
+
+> **现状：施工中。** 本仓库建立在 Michael Denyer 的 pstack-claude v0.9.146 之上。插件安装后的内部 ID 仍是 `pstack`，各个 skill 也保留上游的名字（比如 `poteto-mode`），这样跟进上游更新的成本最低。阶段 3 的政策调整、阶段 4 借用的 skill 和阶段 6 的大部分都已经加进来，进度见[路线图](docs/roadmap.md)。
 
 把目标告诉 `poteto-mode`，它会为这个任务选对工作流程，让代码保持简洁、简单、经过验证。
 
