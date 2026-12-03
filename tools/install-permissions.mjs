@@ -61,7 +61,7 @@ export function mergeCodex(text) {
   if (lines.every(has)) return { text, already: true, conflicts: [] };
   const setKey = (key) => new RegExp(`^\\s*${key}\\s*=`, "m");
   const conflicts = CODEX_TOP.filter((key) => setKey(key).test(text));
-  if (/^\s*\[sandbox_workspace_write\]/m.test(text)) conflicts.push("[sandbox_workspace_write]");
+  if (/^\s*(?:\[\s*sandbox_workspace_write\s*\]|sandbox_workspace_write\s*[.=])/m.test(text)) conflicts.push("sandbox_workspace_write");
   if (setKey("default_permissions").test(text)) conflicts.push("default_permissions");
   if (conflicts.length) return { text, conflicts, wanted: lines };
   const body = text.trimEnd();
@@ -85,8 +85,13 @@ function claude(file, { bypass, dryRun }) {
       console.error(`potluck: ${file} is not valid JSON (${error.message}), so it was left as it is. Fix it and run this again.`);
       return 1;
     }
-    if (current === null || typeof current !== "object" || Array.isArray(current)) {
+    const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
+    if (!isObject(current)) {
       console.error(`potluck: ${file} does not hold a JSON object, so it was left as it is.`);
+      return 1;
+    }
+    if ((current.permissions !== undefined && !isObject(current.permissions)) || (current.permissions?.allow !== undefined && !Array.isArray(current.permissions.allow))) {
+      console.error(`potluck: ${file} has a permissions value that is not an object, or an allow value that is not a list, so it was left as it is.`);
       return 1;
     }
   }

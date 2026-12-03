@@ -33,7 +33,7 @@ node tools/install-permissions.mjs --dry-run   # 先看会加什么
 node tools/install-permissions.mjs
 ```
 
-规则在 [`tools/permissions/claude-allow.json`](../tools/permissions/claude-allow.json)：git 读取、本地提交和 worktree、potluck 自己的检查、`gh` 读取。没有一条会推送、合并、删除或发布东西，也不能拿来跑任意程序。脚本只加不删，改之前先把旧文件存一份在旁边。
+规则在 [`tools/permissions/claude-allow.json`](../tools/permissions/claude-allow.json)：git 读取、本地提交和 worktree、potluck 自己的检查、`gh` 读取。没有一条会推送、合并、删除或发布东西。但要知道两点：`bun test` 和 potluck 的检查脚本会运行仓库自己的代码；git 的读取命令可以加 `--output` 这类参数写文件。允许规则会跳过 auto 模式的安全检查，所以只在你信任的仓库里用。脚本只加不删，改之前先把旧文件存一份在旁边。
 
 ### 只在虚拟机或容器里：bypass 模式
 

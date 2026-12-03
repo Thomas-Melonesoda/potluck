@@ -31,6 +31,8 @@ describe("the recommended Claude Code rules", () => {
     expect(rules.length).toBeGreaterThan(0);
     expect(new Set(rules).size).toBe(rules.length);
     for (const rule of rules) expect(rule).toMatch(/^Bash\([a-z][^()]*\)$/);
+    // git fetch --upload-pack runs any command, so fetch is allowed only in exact forms.
+    expect(rules.filter((rule) => rule.startsWith("Bash(git fetch"))).toEqual(["Bash(git fetch)", "Bash(git fetch origin)"]);
   });
 
   // A rule that starts with one of these could run any program, publish, push,
@@ -38,7 +40,7 @@ describe("the recommended Claude Code rules", () => {
   test.each([
     "Bash(*", "Bash(git *", "Bash(gh *", "Bash(gh api", "Bash(node *", "Bash(bun *", "Bash(bun run", "Bash(bunx", "Bash(npx", "Bash(uvx *",
     "Bash(python", "Bash(sh ", "Bash(bash", "Bash(eval", "Bash(rm", "Bash(curl", "Bash(wget",
-    "Bash(git push", "Bash(git reset", "Bash(git clean", "Bash(git checkout", "Bash(git restore", "Bash(git rebase", "Bash(git branch -d", "Bash(git branch -D", "Bash(git branch -m", "Bash(git branch -f", "Bash(git branch *",
+    "Bash(git push", "Bash(git fetch *", "Bash(git fetch origin *", "Bash(git pull", "Bash(git reset", "Bash(git clean", "Bash(git checkout", "Bash(git restore", "Bash(git rebase", "Bash(git branch -d", "Bash(git branch -D", "Bash(git branch -m", "Bash(git branch -f", "Bash(git branch *",
     "Bash(git remote add", "Bash(git worktree remove", "Bash(git stash",
     "Bash(gh pr merge", "Bash(gh pr create", "Bash(gh pr comment", "Bash(gh pr review", "Bash(gh pr close", "Bash(gh issue create", "Bash(gh issue comment", "Bash(gh release",
   ])("none starts with %s", (prefix) => {
@@ -98,7 +100,7 @@ describe("Claude Code settings", () => {
     expect(existsSync(file)).toBe(false);
   });
 
-  test.each(["{ not json", "[1, 2]", "null"])("leaves %s as it is", (text) => {
+  test.each(["{ not json", "[1, 2]", "null", '{"permissions":"str"}', '{"permissions":{"allow":"x"}}', '{"permissions":[]}'])("leaves %s as it is", (text) => {
     const dir = scratch();
     const file = join(dir, "settings.json");
     writeFileSync(file, text);
@@ -143,6 +145,9 @@ describe("Codex config", () => {
     'approval_policy = "never"\n',
     'sandbox_mode = "read-only"\n',
     "[sandbox_workspace_write]\nwritable_roots = []\n",
+    "sandbox_workspace_write.network_access = false\n",
+    "sandbox_workspace_write = { network_access = false }\n",
+    "[ sandbox_workspace_write ]\nnetwork_access = false\n",
     'default_permissions = ":workspace"\n',
   ])("leaves a file that already sets %s as it is, printing the lines", (before) => {
     const dir = scratch();

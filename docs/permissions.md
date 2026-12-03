@@ -31,7 +31,7 @@ node tools/install-permissions.mjs --dry-run   # see what it adds
 node tools/install-permissions.mjs
 ```
 
-The rules are in [`tools/permissions/claude-allow.json`](../tools/permissions/claude-allow.json): git reads, local commits and worktrees, potluck's own checks (`bun test`, `generate.mjs`, `sync.mjs`, `privacy-check.mjs`, `gitleaks`, `zizmor`), and `gh` reads. None of them pushes, merges, deletes, or publishes anything, and none runs an arbitrary program. The script only adds rules, keeps everything already in the file, and saves a copy of the old file next to it first.
+The rules are in [`tools/permissions/claude-allow.json`](../tools/permissions/claude-allow.json): git reads, local commits and worktrees, potluck's own checks (`bun test`, `generate.mjs`, `sync.mjs`, `privacy-check.mjs`, `gitleaks`, `zizmor`), and `gh` reads. None of them pushes, merges, deletes, or publishes anything. Two limits to know: `bun test` and potluck's check scripts run the repository's own code, and git's read commands accept options such as `--output` that write a file. Allow rules skip auto mode's classifier, so use them only in repositories you trust. The script only adds rules, keeps everything already in the file, and saves a copy of the old file next to it first.
 
 ### On a VM or container only: bypass mode
 
