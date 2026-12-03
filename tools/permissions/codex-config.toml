@@ -1,0 +1,8 @@
+# potluck's recommended Codex settings: Codex's auto-review instead of asking
+# you. tools/install-permissions.mjs --codex adds these to your config.toml.
+sandbox_mode = "workspace-write"
+approval_policy = "on-request"
+approvals_reviewer = "auto_review"
+
+[sandbox_workspace_write]
+network_access = true

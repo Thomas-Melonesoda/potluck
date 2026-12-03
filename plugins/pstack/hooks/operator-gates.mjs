@@ -28,7 +28,8 @@
 // And with the owner's private privacy rules on this machine (see
 // private-rules.mjs), a gh command that publishes text (see PUBLISHES) asks
 // when its words, or a body file it names, hold a private term or a vault note
-// title, or when it builds a body at run time, which this check cannot read.
+// title. A body built at run time, which this check cannot read, is blocked
+// with the forms it can read, so the agent rewrites it instead of asking.
 // The term is never printed. Without the rules file this check is off.
 //
 // hooks/git-guardrail.sh runs it on each call the guardrail lets through, and
@@ -338,11 +339,16 @@ function builtAtRunTime(command, i, files) {
   return false;
 }
 
+// A body this check cannot read is blocked, not asked about: the agent can
+// always rewrite it in a form the check reads, so the user is not asked to
+// approve text nobody checked.
+export const UNREADABLE = "potluck privacy: this gh command publishes text this check cannot read (a body built from a variable or a command, or a file it cannot open), so it cannot rule out the owner's private terms, and it is blocked. Run it again with the body written where the check can read it: inline in single quotes, in a heredoc with a quoted delimiter (<<'EOF'), or in a file named with --body-file";
+
 // Why a gh command that publishes text needs the user's yes under the owner's
 // private privacy rules, or null. The text read is the whole command, which
 // holds an inline or heredoc body, plus each body file it names. A body this
 // check cannot read, one built at run time or from a file it cannot open,
-// asks as a match does.
+// returns UNREADABLE, which main blocks.
 export function privateText(command, cwd, rules = null) {
   if (!PUBLISHES.test(command)) return null;
   const found = rules ?? loadPrivateRules();
@@ -367,7 +373,7 @@ export function privateText(command, cwd, rules = null) {
       unreadable = true;
     }
   }
-  if (unreadable) return "potluck privacy: this gh command publishes text this check cannot read (a body built from a variable or a command, or a file it cannot open), so it cannot rule out the owner's private terms. Write the body inline, in a heredoc, or in a file named with --body-file, or have the user approve it";
+  if (unreadable) return UNREADABLE;
   if (!texts.some((text) => privateMatches(text, found).length)) return null;
   return `potluck privacy: this gh command publishes text that matches the owner's private privacy rules (${found.source}); the matching term is not shown. Take it out of the title, body, or body file, or have the user approve it`;
 }
@@ -468,6 +474,7 @@ export function main(stdin, argv = []) {
   } catch {
     privacy = PUBLISHES.test(command) ? "potluck privacy: the private privacy rules could not be read for this gh command, which publishes text, so it needs the user's yes" : null;
   }
+  if (privacy === UNREADABLE) return block(privacy);
   if (privacy) reason = reason ? `${privacy}. Also, ${reason}` : `${privacy}.`;
   if (!reason) return 0;
   if (argv.includes("codex")) return block(`${reason} Codex cannot ask before a command runs, so ask the user in the conversation, and let them run it.`);

@@ -1,0 +1,37 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(git status *)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git show *)",
+      "Bash(git blame *)",
+      "Bash(git rev-parse *)",
+      "Bash(git ls-files *)",
+      "Bash(git branch --show-current)",
+      "Bash(git remote -v)",
+      "Bash(git worktree list *)",
+      "Bash(git fetch *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(git switch *)",
+      "Bash(git worktree add *)",
+      "Bash(bun install --frozen-lockfile *)",
+      "Bash(bun test *)",
+      "Bash(bun tools/generate.mjs *)",
+      "Bash(bun tools/sync.mjs *)",
+      "Bash(node tools/privacy-check.mjs *)",
+      "Bash(gitleaks *)",
+      "Bash(uvx zizmor@1.29.0 *)",
+      "Bash(gh pr view *)",
+      "Bash(gh pr list *)",
+      "Bash(gh pr diff *)",
+      "Bash(gh pr checks *)",
+      "Bash(gh issue view *)",
+      "Bash(gh issue list *)",
+      "Bash(gh run view *)",
+      "Bash(gh run list *)",
+      "Bash(gh repo view *)"
+    ]
+  }
+}

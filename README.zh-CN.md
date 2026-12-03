@@ -47,6 +47,10 @@ codex plugin add pstack@potluck
 
 然后信任 potluck 的两个钩子：在终端里运行 `codex`，看到 "Hooks need review" 时选 "Trust all and continue"。Codex 的信任绑在插件内容上，所以插件每次更新后都会再问一次，版本号没变也一样；2026-11-27 就是 Codex 没重装、从 `main` 拿到新内容以后出现的。重新信任之前钩子不会运行，Codex 只显示 `hook: SessionStart Failed` 或 `hook: PreToolUse Failed`。下次启动时可能还会再问一次，补上第一次没批到的那个钩子。运行 `codex debug app-server send-message-v2 "hi"` 能看到原因：`plugin contents changed; hook approval required`。在 `codex` 命令行里，这个确认框会在启动时出现，`/hooks` 会列出所有钩子。如果你同时在 Claude Code 里用 potluck，每次开新会话时它会检查：Codex 没在运行 potluck 的钩子，就直接告诉你，提醒你去运行 `codex` 重新信任；在插件目录里运行 `node hooks/codex-trust-check.mjs` 也能做同样的检查。它只读 Codex 的 `config.toml` 和它那份插件，用和 Codex 一样的算法算出插件当前的内容指纹，和存下的批准对比，不会改动 Codex 的信任设置。
 
+### 少一点权限询问
+
+Claude Code 和 Codex 在 potluck 跑每条命令前都可能问你。怎么设置让它们少问，见[少一点权限询问](docs/permissions.zh-CN.md)。
+
 ## git 护栏
 
 在 Claude Code 里（Codex 要你先在 `/hooks` 里信任这个钩子），agent 每次执行 shell 命令前，potluck 会先检查一下。仓库里有未提交的改动、未跟踪的文件，或者只有这里才有的提交时，它会拦住会弄丢这些东西的 git 命令：`reset --hard`、`clean -f`、会丢掉改动的 `checkout`、`switch` 或 `restore`、不带 `--force-with-lease` 的强推，以及删除一个提交只在它上面的分支。报错会告诉 agent 先怎么保存，所以它不用等你就能接着做。有两条 push 规则在仓库干净时也照样生效，因为共享分支上有别人的工作：不许强推默认分支（远程的默认分支、`main` 或 `master`），带不带 lease 都不行；不许删除远程分支（`git push origin :<分支>`、`--delete`、`--prune`、`--mirror`）。普通的 push，以及带 lease 强推到其他分支，都直接放行。这项检查需要电脑上有 `node`；没有的话，命令照常执行。检查本身崩溃、读不懂工具传来的输入、或者超过钩子的时限时，命令也会照常执行；只有下面的门锁例外，检查失败而命令又提到了门文件时会拦下。只有 shell 工具和改文件的工具会经过这些钩子，用别的方式（比如终端面板工具）执行的命令不受检查。

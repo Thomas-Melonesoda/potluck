@@ -454,7 +454,8 @@ describe("private terms in published gh text", () => {
     expect(privacy().ask(command).decision).toBe(null);
   });
 
-  // A body the shell builds at run time cannot be read, so it asks like a match.
+  // A body the shell builds at run time cannot be read, so it is blocked with
+  // the forms the check reads, and the agent rewrites it instead of asking.
   test.each([
     'gh pr create --title t --body "$BODY"',
     'B=$(cat notes.md); gh pr comment 5 -b "$B"',
@@ -465,10 +466,11 @@ describe("private terms in published gh text", () => {
     "gh pr create --title t --body `cat clean.md`",
     'gh pr create --title t --body "$(cat <<X\nhi $NAME\nX\n)"',
     "cat clean.md | gh pr create --title t --body-file -",
-  ])("asks for the unreadable body in %s", (command) => {
+  ])("blocks the unreadable body in %s", (command) => {
     const r = privacy().ask(command);
-    expect([r.status, r.decision]).toEqual([0, "ask"]);
-    expect(r.reason).toContain("cannot read");
+    expect([r.status, r.decision]).toEqual([2, null]);
+    expect(r.stderr).toContain("cannot read");
+    expect(r.stderr).toContain("--body-file");
     expect(privacy({ terms: false }).ask(command).decision).toBe(null);
   });
 
