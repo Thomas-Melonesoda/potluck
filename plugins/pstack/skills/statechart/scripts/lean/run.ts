@@ -71,7 +71,9 @@ function runChild(input: RunChildInput): Promise<SpawnResult> {
     const onAbort = () => {
       try {
         child.kill("SIGKILL");
-      } catch {}
+      } catch {
+        // The child has already exited, so there is nothing left to kill.
+      }
     };
     input.signal?.addEventListener("abort", onAbort, { once: true });
 

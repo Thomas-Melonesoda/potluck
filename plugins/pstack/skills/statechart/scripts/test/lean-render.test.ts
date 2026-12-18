@@ -38,7 +38,9 @@ const install = (name: string, checkPkg: string, ...packages: string[]) => {
       const req = createRequire(pkgJson);
       req.resolve(checkPkg);
       return req;
-    } catch {}
+    } catch {
+      // The cached copy is missing or broken; install it below.
+    }
   }
   execFileSync(
     "npm",

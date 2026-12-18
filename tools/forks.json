@@ -671,6 +671,30 @@
       "ruling": "Keep the eval floor instead of lowering it: when a sync makes a skill's trigger unstable, fork that skill's description, as stage 5 issue 14 did for Matt's and Addy's skills.",
       "ruling_zh": "不降 eval 底线：同步后某个 skill 的触发变得不稳时，分叉改它的描述，和阶段 5 第 14 条对 Matt、Addy 的 skill 的做法一样。",
       "decided": "2026-12-18"
+    },
+    "plugins/pstack/skills/statechart/scripts/lean/run.ts": {
+      "kind": "policy",
+      "why": "Says in the abort handler's catch why a failed kill is ignored, so the quality floor does not read the empty catch as unfinished work.",
+      "since": "0.9.155",
+      "upstream": "not-proposed",
+      "source": "lauren",
+      "choice": "compromise",
+      "row": "S4-D5",
+      "ruling": "The quality floor checks every file that runs, synced upstream code included (S4-D5, stage 5 issue 1); an upstream empty catch gets a comment that says why the error is ignored, rather than an exception to the floor.",
+      "ruling_zh": "质量底线检查所有会运行的文件，包括同步进来的上游代码（S4-D5，阶段 5 第 1 条）；上游的空 catch 加一句注释说明为什么忽略错误，而不是给底线开例外。",
+      "decided": "2026-12-18"
+    },
+    "plugins/pstack/skills/statechart/scripts/test/lean-render.test.ts": {
+      "kind": "policy",
+      "why": "Says in the cache lookup's catch why the error is ignored, so the quality floor does not read the empty catch as unfinished work.",
+      "since": "0.9.155",
+      "upstream": "not-proposed",
+      "source": "lauren",
+      "choice": "compromise",
+      "row": "S4-D5",
+      "ruling": "The quality floor checks every file that runs, synced upstream code included (S4-D5, stage 5 issue 1); an upstream empty catch gets a comment that says why the error is ignored, rather than an exception to the floor.",
+      "ruling_zh": "质量底线检查所有会运行的文件，包括同步进来的上游代码（S4-D5，阶段 5 第 1 条）；上游的空 catch 加一句注释说明为什么忽略错误，而不是给底线开例外。",
+      "decided": "2026-12-18"
     }
   },
   "cursor-team-kit": {
