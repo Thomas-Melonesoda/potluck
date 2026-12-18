@@ -13,7 +13,7 @@ potluck 和各上游不一样的每一处，以及原因和决定。由 [`tools/
 
 A choice of Lauren's way or a compromise is a decision; the file may still hold pstack-claude's text until the stage that applies it, which [the roadmap](roadmap.md) tracks. / 选了 Lauren 的或折中，表示已经定了；在 [路线图](roadmap.md) 里对应的阶段完成前，文件内容可能还是 pstack-claude 的。
 
-62 entries / 共 62 条.
+63 entries / 共 63 条.
 
 ## Files from cursor/plugins (Lauren Tan's pstack and Cursor's kits) / 来自 cursor/plugins 的文件（Lauren Tan 的 pstack 和 Cursor 的组件）
 
@@ -78,6 +78,7 @@ A choice of Lauren's way or a compromise is a decision; the file may still hold 
 | `plugins/pstack/skills/statechart/scripts/test/config-fuzz.test.ts` | S3-H | Michael's way / 用 Michael 的 | policy / 政策 | Names the section keyword `keyword` and the index signature `field`, not `key`, because the plugin directory's scanner reads a `key` identifier beside a file read as a credential read (MCP_FORWARDS_CREDENTIAL_ENV). | Keep every technical adaptation as Michael made it (group S3-H).<br>所有技术适配都照 Michael 的做法保留（S3-H 组）。 | 2026-11-21 |
 | `plugins/pstack/skills/statechart/scripts/test/corpus.test.ts` | S3-H | Michael's way / 用 Michael 的 | policy / 政策 | Spawns the command with the named child environment from run.ts plus TLA2TOOLS and JAVA, not the whole environment, because the plugin directory's scanner reads a whole environment given to a child as a credential forward (MCP_FORWARDS_CREDENTIAL_ENV). | Keep every technical adaptation as Michael made it (group S3-H).<br>所有技术适配都照 Michael 的做法保留（S3-H 组）。 | 2026-11-21 |
 | `plugins/pstack/skills/thermos/SKILL.md` | S3-H | Michael's way / 用 Michael 的 | port feature / 工具适配 | Sets both reviewers' model from the thermos reviewers line in pstack-models.md, so the override sheet reaches them. | Keep every technical adaptation as Michael made it (group S3-H).<br>所有技术适配都照 Michael 的做法保留（S3-H 组）。 | 2026-11-21 |
+| `plugins/pstack/skills/statechart/SKILL.md` | S4-D8 | compromise / 折中 | policy / 政策 | Keeps the description's routing words for TLA+ state flows, which upstream v0.15.51 replaced with Lean 4 terms, and adds Lean 4 in one sentence; with upstream's description eval layer 2 ranked statechart's own case second and the floor fell under 58%, with this one it ranks first. | Keep the eval floor instead of lowering it: when a sync makes a skill's trigger unstable, fork that skill's description, as stage 5 issue 14 did for Matt's and Addy's skills.<br>不降 eval 底线：同步后某个 skill 的触发变得不稳时，分叉改它的描述，和阶段 5 第 14 条对 Matt、Addy 的 skill 的做法一样。 | 2026-12-18 |
 
 ## Files from Matt Pocock's skills / 来自 Matt Pocock 的 skills 的文件
 

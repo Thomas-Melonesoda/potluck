@@ -4,7 +4,7 @@
     "pstack": {
       "upstreamPath": "pstack",
       "localPath": "plugins/pstack",
-      "sha": "ca782ed8b3c2c521cead8e1720d55c3a5dbf2347",
+      "sha": "aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb",
       "exclude": [
         ".cursor-plugin/",
         ".gitignore",
@@ -52,14 +52,14 @@
     "guide": {
       "upstreamPath": "pstack/docs/guide",
       "localPath": "docs/guide",
-      "sha": "ca782ed8b3c2c521cead8e1720d55c3a5dbf2347",
+      "sha": "aa9d1dfec8a1e0a24e6cd71fb4f85d8ce66e75cb",
       "exclude": []
     },
     "prototype": {
       "remote": "https://github.com/mattpocock/skills",
       "upstreamPath": "skills/engineering/prototype",
       "localPath": "plugins/pstack/skills/prototype",
-      "sha": "abeeaf95660ba9e8b7c753eb38f441ca707a8823",
+      "sha": "349eb107553f051004ac8fb48323ba4e0e804193",
       "exclude": [
         "agents/"
       ]
@@ -68,7 +68,7 @@
       "remote": "https://github.com/mattpocock/skills",
       "upstreamPath": "skills/engineering/wizard",
       "localPath": "plugins/pstack/skills/wizard",
-      "sha": "abeeaf95660ba9e8b7c753eb38f441ca707a8823",
+      "sha": "349eb107553f051004ac8fb48323ba4e0e804193",
       "exclude": [
         "agents/"
       ]
@@ -77,7 +77,7 @@
       "remote": "https://github.com/mattpocock/skills",
       "upstreamPath": "skills/engineering/domain-modeling",
       "localPath": "plugins/pstack/skills/domain-modeling",
-      "sha": "fe3b143d813e0d9f0b22531e4e4c5f239745d643",
+      "sha": "349eb107553f051004ac8fb48323ba4e0e804193",
       "exclude": [
         "agents/"
       ]

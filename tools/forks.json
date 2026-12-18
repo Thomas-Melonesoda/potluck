@@ -659,6 +659,18 @@
       "ruling": "Use Michael's evidence rules (S3-B2).",
       "ruling_zh": "采用 Michael 的证据规则（S3-B2）。",
       "decided": "2026-11-21"
+    },
+    "plugins/pstack/skills/statechart/SKILL.md": {
+      "kind": "policy",
+      "why": "Keeps the description's routing words for TLA+ state flows, which upstream v0.15.51 replaced with Lean 4 terms, and adds Lean 4 in one sentence; with upstream's description eval layer 2 ranked statechart's own case second and the floor fell under 58%, with this one it ranks first.",
+      "since": "0.9.155",
+      "upstream": "not-proposed",
+      "source": "lauren",
+      "choice": "compromise",
+      "row": "S4-D8",
+      "ruling": "Keep the eval floor instead of lowering it: when a sync makes a skill's trigger unstable, fork that skill's description, as stage 5 issue 14 did for Matt's and Addy's skills.",
+      "ruling_zh": "不降 eval 底线：同步后某个 skill 的触发变得不稳时，分叉改它的描述，和阶段 5 第 14 条对 Matt、Addy 的 skill 的做法一样。",
+      "decided": "2026-12-18"
     }
   },
   "cursor-team-kit": {

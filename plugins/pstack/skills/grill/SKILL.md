@@ -60,7 +60,7 @@ Map the decisions as a **design tree**: every decision branches into the decisio
 
 Word each question so "yes" accepts your recommended answer, and "I don't know" takes the default, so every answer, including not knowing, leaves a working decision. Each round reshapes the tree: settled decisions push the frontier outward. A question whose answer depends on another question still open in this round belongs to a later round.
 
-Do not block on a fact. A running lookup is an unsettled prerequisite, so only the questions downstream of it wait; ask the rest now.
+Look facts up before you ask. While a lookup runs, ask nothing: the answer can change the questions, and a question asked on a guessed fact wastes the user's answer.
 
 **Quality questions.** When the tree reaches how good is good enough, ask the four questions of **constraint-driven-development** (which checks to enforce, block or warn, numbers or measure-and-hold, the slowest check to tolerate), each with its default, as part of grill's rounds rather than one at a time. Put each in product terms ("should a broken check stop the work, or only warn you?"), and when the user has no view, take the default.
 
@@ -100,7 +100,7 @@ How a user gets to it: the Lists tab, then a list's Share button.
 
 ## When it is done
 
-The frontier is empty: every branch of the tree visited, nothing left silently assumed. Read back the decisions in a few lines and ask whether that is it. Only when the user confirms does grill end: write `docs/overview.md` with `scripts/overview.mjs --write`, run the starter, commit both with the sources, and show the user the overview.
+The frontier is empty: every branch of the tree visited, every fact looked up, nothing left silently assumed. Read back the decisions in a few lines and ask whether that is it. Only when the user confirms does grill end: write `docs/overview.md` with `scripts/overview.mjs --write`, run the starter, commit both with the sources, and show the user the overview.
 
 The starter is `scripts/starter.mjs` beside this skill. Run it from the project's root, with `--check '<command>'` once the project has its one check command. It writes what the project lacks and never overwrites a file: CI that runs the check on every pull request and on the default branch (until the check is set, that step fails and says so), a pre-commit hook with the quality floor and a secret scan, which it enables in this clone, and an `AGENTS.md` skeleton with a `CLAUDE.md` that reads it. Fill the skeleton from the decisions, and leave "to confirm" where nothing was settled.
 
