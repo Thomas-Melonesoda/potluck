@@ -578,7 +578,7 @@
     },
     "plugins/pstack/skills/statechart/scripts/run.ts": {
       "kind": "policy",
-      "why": "Gives mise and java a named environment through childEnv, not the whole environment, because the plugin directory's scanner reads a whole environment given to a child beside a download URL as a credential forward (MCP_FORWARDS_CREDENTIAL_ENV).",
+      "why": "Gives mise and java a named environment through childEnv, not the whole environment, because the plugin directory's scanner reads a whole environment given to a child beside a download URL as a credential forward (MCP_FORWARDS_CREDENTIAL_ENV). Annotates exitClass as returning 0 | 1 | 2 so strict tsc accepts CheckResult.",
       "since": "0.9.116",
       "upstream": "not-proposed",
       "source": "lauren",
@@ -614,7 +614,7 @@
     },
     "plugins/pstack/skills/statechart/scripts/test/cli.test.ts": {
       "kind": "policy",
-      "why": "Resolves the temp folder before the symlinked-launcher test computes its relative link, because macOS keeps that folder under the /var symlink and the link would otherwise miss the launcher, so the suite passes on macOS. The signal-while-writing test's poll returns false when its walk meets the worker's rename of draft to done, instead of failing with ENOENT. Spawns the command with the named child environment from run.ts, not the whole environment, for the same scanner.",
+      "why": "Resolves the temp folder before the symlinked-launcher test computes its relative link, because macOS keeps that folder under the /var symlink and the link would otherwise miss the launcher, so the suite passes on macOS. The signal-while-writing test's poll returns false when its walk meets the worker's rename of draft to done, instead of failing with ENOENT. Spawns the command with the named child environment from run.ts, not the whole environment, for the same scanner. Awaits signalWhile without returning its handle object so strict tsc accepts TestFn.",
       "since": "0.9.105",
       "upstream": "not-proposed",
       "source": "lauren",
@@ -658,6 +658,78 @@
       "row": "S3-B2",
       "ruling": "Use Michael's evidence rules (S3-B2).",
       "ruling_zh": "采用 Michael 的证据规则（S3-B2）。",
+      "decided": "2026-11-21"
+    },
+    "plugins/pstack/skills/statechart/SKILL.md": {
+      "kind": "policy",
+      "why": "Keeps the description's routing words for TLA+ state flows, which upstream v0.15.51 replaced with Lean 4 terms, and adds Lean 4 in one sentence; with upstream's description eval layer 2 ranked statechart's own case second and the floor fell under 58%, with this one it ranks first.",
+      "since": "0.9.155",
+      "upstream": "not-proposed",
+      "source": "lauren",
+      "choice": "compromise",
+      "row": "S4-D8",
+      "ruling": "Keep the eval floor instead of lowering it: when a sync makes a skill's trigger unstable, fork that skill's description, as stage 5 issue 14 did for Matt's and Addy's skills.",
+      "ruling_zh": "不降 eval 底线：同步后某个 skill 的触发变得不稳时，分叉改它的描述，和阶段 5 第 14 条对 Matt、Addy 的 skill 的做法一样。",
+      "decided": "2026-12-18"
+    },
+    "plugins/pstack/skills/statechart/scripts/lean/run.ts": {
+      "kind": "policy",
+      "why": "Checks Lake's bundled Lean version, limits toolchain children to the named environment used by the port, matches qualified replay targets by their full suffix, and spawns abortable children in their own process group on POSIX so AbortSignal kills descendants that inherit stdio pipes via killGroup. Says in the abort handler's catch why a failed kill is ignored, so the quality floor does not read the empty catch as unfinished work.",
+      "since": "0.9.155",
+      "upstream": "not-proposed",
+      "source": "lauren",
+      "choice": "compromise",
+      "row": "S3-H, S4-D5",
+      "ruling": "Keep every technical adaptation as Michael made it (group S3-H). The quality floor checks every file that runs, synced upstream code included (S4-D5, stage 5 issue 1); an upstream empty catch gets a comment that says why the error is ignored, rather than an exception to the floor.",
+      "ruling_zh": "所有技术适配都照 Michael 的做法保留（S3-H 组）。质量底线检查所有会运行的文件，包括同步进来的上游代码（S4-D5，阶段 5 第 1 条）；上游的空 catch 加一句注释说明为什么忽略错误，而不是给底线开例外。",
+      "decided": "2026-12-18"
+    },
+    "plugins/pstack/skills/statechart/scripts/test/lean-render.test.ts": {
+      "kind": "policy",
+      "why": "Says in the cache lookup's catch why the error is ignored, so the quality floor does not read the empty catch as unfinished work.",
+      "since": "0.9.155",
+      "upstream": "not-proposed",
+      "source": "lauren",
+      "choice": "compromise",
+      "row": "S4-D5",
+      "ruling": "The quality floor checks every file that runs, synced upstream code included (S4-D5, stage 5 issue 1); an upstream empty catch gets a comment that says why the error is ignored, rather than an exception to the floor.",
+      "ruling_zh": "质量底线检查所有会运行的文件，包括同步进来的上游代码（S4-D5，阶段 5 第 1 条）；上游的空 catch 加一句注释说明为什么忽略错误，而不是给底线开例外。",
+      "decided": "2026-12-18"
+    },
+    "plugins/pstack/skills/statechart/scripts/lean/ir.ts": {
+      "kind": "policy",
+      "why": "Looks up standard case tags with Object.hasOwn, so a case tag named after an Object.prototype member such as `toString` passes through instead of printing the inherited function.",
+      "since": "0.9.155",
+      "upstream": "not-proposed",
+      "source": "lauren",
+      "choice": "michael",
+      "row": "S3-H",
+      "ruling": "Keep every technical adaptation as Michael made it (group S3-H).",
+      "ruling_zh": "所有技术适配都照 Michael 的做法保留（S3-H 组）。",
+      "decided": "2026-11-21"
+    },
+    "plugins/pstack/skills/statechart/scripts/lean/toolchain.ts": {
+      "kind": "policy",
+      "why": "Looks up supported Lean releases with Object.hasOwn, so a lean-toolchain pinned to `valueOf`, the one Object.prototype member that keeps its name through parseLeanToolchain, is refused as unsupported instead of crashing on the inherited function.",
+      "since": "0.9.155",
+      "upstream": "not-proposed",
+      "source": "lauren",
+      "choice": "michael",
+      "row": "S3-H",
+      "ruling": "Keep every technical adaptation as Michael made it (group S3-H).",
+      "ruling_zh": "所有技术适配都照 Michael 的做法保留（S3-H 组）。",
+      "decided": "2026-11-21"
+    },
+    "plugins/pstack/skills/statechart/scripts/test/lean-cli.test.ts": {
+      "kind": "policy",
+      "why": "Writes fake extractor PID markers atomically, awaits child close instead of exit so stderr drains before matching, polls process.kill(pid, 0) until ESRCH like cli.test.ts so the signal-cleanup and abort tests do not flake while the kernel tears down and reaps the killed extractor, verifies AbortSignal kills pipe-inheriting grandchildren, and bounds test waits and fallback extractor cleanup on failure. Says in each cleanup catch why the error is ignored, so the quality floor does not read the empty catch as unfinished work.",
+      "since": "0.9.155",
+      "upstream": "not-proposed",
+      "source": "lauren",
+      "choice": "compromise",
+      "row": "S3-H, S4-D5",
+      "ruling": "Keep every technical adaptation as Michael made it (group S3-H). The quality floor checks every file that runs, synced upstream code included (S4-D5, stage 5 issue 1); an upstream empty catch gets a comment that says why the error is ignored, rather than an exception to the floor.",
+      "ruling_zh": "所有技术适配都照 Michael 的做法保留（S3-H 组）。质量底线检查所有会运行的文件，包括同步进来的上游代码（S4-D5，阶段 5 第 1 条）；上游的空 catch 加一句注释说明为什么忽略错误，而不是给底线开例外。",
       "decided": "2026-11-21"
     }
   },

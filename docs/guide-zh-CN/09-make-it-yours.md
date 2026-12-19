@@ -2,9 +2,9 @@
 
 [English](../guide/09-make-it-yours.md) | **中文**
 
-<!-- translated-from: 09-make-it-yours.md sha256:38e234b3c8e6950d6dd4b0d6ee357fd34c163158852b9163b6fcb7ea1595d71f -->
+<!-- translated-from: 09-make-it-yours.md sha256:41c5ba6f66d2e724e5ab54cc08b49eae0f798eb1eba4f6690d1257fe7e5ad951 -->
 
-poteto-mode 是一个人的风格。它底下的 playbook、路由和模型角色，换成你的风格也一样好用。这一页讲：生成你自己的 mode，从一次会话里收集经验，修好仓库让 agent 不再重复犯错，编写一个专注的 skill，以及在信任一个 skill 改动之前先测试它。
+poteto-mode 是一个人的风格。它底下的 playbook、路由和模型角色，换成你的风格也一样好用。这一页讲：生成你自己的 mode，从一次会话里收集经验，修好仓库让 agent 不再重复犯错，精简写给 agent 的文字，编写一个专注的 skill，以及在信任一个 skill 改动之前先测试它。
 
 起步要比你想的更小。第一天你不需要很多 skill，甚至不需要这整个插件。平实地写 prompt，观察 agent 在哪里失败，当同一个失败出现两次时，再加一个 skill 或一个检查。
 
@@ -55,6 +55,17 @@ poteto-mode 是一个人的风格。它底下的 playbook、路由和模型角�
 它会读最近的提交、回滚、审查评论，以及解释变通做法的代码注释，然后把错误归成几类。一类错误发生过两次才算数。它按出现频率从高到低修复这些类别，每类一个提交，修在能奏效的最高层级上，并证明每个新检查都会在一个真实的历史错误上失败。它还会在 agent 指令文件里维护一张表，把每条规则和执行它的东西配对，这样没有任何东西执行的规则就会作为重复问题显露出来。回复会列出每一类错误及其证据、选定的层级，以及为什么更高的层级行不通。
 
 不带参数运行时，它会自己从历史里找出这些类别。`/reflect` 和 `/correct` 分工不同。`/reflect` 根据一次会话改进 skill。`/correct` 修改仓库，让一类错误不会再回来。当修复是一条新的边界时，把它和 `/architect` 搭配使用。[同时跑多个项目](./07-overnight.md#run-many-projects-in-parallel)里有一个 prompt，在整个仓库上同时做这两件事。
+
+<a id="prune-agent-facing-prose-with-no-prose"></a>
+## 用 `/no-prose` 精简写给 agent 的文字
+
+```text
+/no-prose
+```
+
+[`/no-prose`](../../plugins/pstack/skills/no-prose/SKILL.md) 审查范围内写给 agent 看的非结构化 markdown（`AGENTS.md`、`CLAUDE.md`、`.claude/rules/**`、`.claude/skills/**` 和架构文档），把能机械执行的说法改写成代码、类型、lint 或测试，并删掉代码或现有检查已经保证的说法。如果还有文字留下来，它会按 [Eval playbook](../../plugins/pstack/skills/poteto-mode/playbooks/eval.md) 跑一次三组盲测消融，删掉没达到事先登记的删除标准的文字。
+
+`/correct` 和 `/no-prose` 分工不同。`/correct` 从 agent 反复犯的错出发，把修复编码下来。`/no-prose` 自上而下审查现有的文档、规则和 skill，删掉没通过盲测消融的文字。
 
 <a id="author-a-focused-skill"></a>
 ## 编写一个专注的 skill

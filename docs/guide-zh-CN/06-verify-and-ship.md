@@ -2,7 +2,7 @@
 
 [English](../guide/06-verify-and-ship.md) | **中文**
 
-<!-- translated-from: 06-verify-and-ship.md sha256:f88d3dbd06f88b2814f6b9d661ac43d01eb5959bc41deb9f5a351b6685e78066 -->
+<!-- translated-from: 06-verify-and-ship.md sha256:bf260ad9b74ae5f5142764781e2a11df1475102edbe26a0f205a761fc5fc1317 -->
 
 “能编译”不是证据。[Prove It Works 原则](../../plugins/pstack/skills/principle-prove-it-works/SKILL.md)要求 agent 在报告成功之前检查真实的产物，而你的任务是让“真实的产物”可以被检查。这一页讲：说明完成条件，审查测量得到的数字，为你的应用生成验证 skill，对测试很少覆盖到的性质做形式化验证，开 PR，以及把 PR 推进到合并。
 
@@ -133,7 +133,7 @@
 /statechart what the user sees when they edit a note offline
 ```
 
-[`/statechart`](../../plugins/pstack/skills/statechart/SKILL.md) 画出一张描述用户所见内容的 Mermaid 状态图，它由 TLA+ 模型生成，所以图和经过检查的模型不会彼此脱节。读者的规则（“离线时你永远不会看到 Synced”）会变成不变式。图上会标出每个违反规则的状态，报告会用读者的语言给出到达它的最短路径。在交付之前，agent 会在真实代码里复现每条 bug 路径，这样建模错误就不会被当成 bug 交给读者。
+[`/statechart`](../../plugins/pstack/skills/statechart/SKILL.md) 画出一张描述用户所见内容的 Mermaid 状态图，它由 TLA+ 模型生成，所以图和经过检查的模型不会彼此脱节。读者的规则（“离线时你永远不会看到 Synced”）会变成不变式。图上会标出每个违反规则的状态，报告会用读者的语言给出到达它的最短路径。在交付之前，agent 会在真实代码里复现每条 bug 路径，这样建模错误就不会被当成 bug 交给读者。它还能把一份 Lean 4 证明编译成引理依赖流程图和证明树，标出没证完的缺口、失败的步骤、native code 和自定义公理。
 
 <a id="open-the-pr"></a>
 ## 开 PR

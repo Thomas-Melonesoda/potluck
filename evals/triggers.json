@@ -36,6 +36,7 @@
     {"prompt": "strip the narrating comments out of this change", "skill": "no-comments"},
     {"prompt": "which pstack skill should I use to review this branch", "skill": "poteto-help", "known": "the description shares pstack, skill with how a user asks; setup-pstack shares pstack and ranks first"},
     {"prompt": "use poteto mode for this refactor", "skill": "poteto-mode"},
+    {"prompt": "audit our agent instructions, turn the rules we can enforce into checks, and cut the prose that does not help", "skill": "no-prose"},
     {"prompt": "recall my work on the export feature from my past chats", "skill": "recall"},
     {"prompt": "I don't know the right terms for what I'm building, teach me the vocabulary experts use and reword my description with it", "skill": "reframe"},
     {"prompt": "reflect on this session and turn what we learned into skill edits", "skill": "reflect"},
