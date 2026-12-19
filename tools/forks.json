@@ -98,7 +98,7 @@
     },
     "plugins/pstack/skills/poteto-mode/playbooks/autopilot-full.md": {
       "kind": "policy",
-      "why": "Each owner merges its verified PR itself with gh pr merge --squash --match-head-commit --author-email once a verifier's potluck/verdict status on the exact head and every check, the CI quality floor's included, are green, never with --auto, and reads the merge back; the root co-signs a changed or moved assertion in a PR comment that names the head and the floor's fingerprint, then reruns the floor job; the root writes the program objective into the store's notes.md on the go and re-reads it each tick, arms the tick as a dynamic-mode /loop, states the program's size before the first owner starts without waiting on it, scopes review lanes to what the diff breaks, and after two fix-forwards picks a fresh owner, a split, or a parked draft itself, and has the owner rebase its own branch on a conflict-free rebase or behind-base, sending a conflict or a refused lease to the root, and names the operator's gates file as the source of standing operator gates, with a PR that has no CI result under noCI wait as one reached.",
+      "why": "Each owner merges its verified PR itself with gh pr merge --squash --match-head-commit --author-email once a verifier's potluck/verdict status on the exact head and every check, the CI quality floor's included, are green, never with --auto, and reads the merge back; the root co-signs a changed or moved assertion in a PR comment that names the head and the floor's fingerprint, then reruns the floor job; the root writes the program objective into the store's notes.md on the go and re-reads it each tick, arms the tick as a dynamic-mode /loop, states the program's size before the first owner starts without waiting on it, scopes review lanes to what the diff breaks, and after two fix-forwards picks a fresh owner, a split, or a parked draft itself, and has the owner rebase its own branch on a conflict-free rebase or behind-base, sending a conflict or a refused lease to the root, and names the operator's gates file as the source of standing operator gates, with a PR that has no CI result under noCI wait as one reached. When the session cannot wake itself after the turn ends, the root arms no tick, starts no unattended work, and reports the limit before the first owner starts.",
       "since": "0.9.39",
       "upstream": "not-proposed",
       "source": "lauren",
@@ -206,7 +206,7 @@
     },
     "plugins/pstack/skills/poteto-mode/playbooks/shipping.md": {
       "kind": "policy",
-      "why": "Lands one PR at a time under the user's landing authority, cancelling pending merges before any chain change, recording each verifier's result as a potluck/verdict commit status with gh api and merging with gh pr merge --squash --match-head-commit --author-email once that status and every check are green, never --auto, running floor.mjs first where CI does not run the floor, and confirming each landing in the destination's history before advancing, with verifiers that drive the real surface through the driver skill in their own worktrees, a matching patch-id that keeps a review only after its applicability to the new base is checked, and the watcher owning blocker classification, with a branch behind its base routed to the topology owner, and merges a PR with no checks at all on its verdict unless the operator's gates say noCI wait, which leaves it merge-ready for a person. Holds a PR to two fix rounds outside Autopilot-full too, counting every FAIL verdict posted on it, the newest included, and parks it as a draft at the third. Stops at merge-ready when GitHub refuses GraphQL, as in a Claude Code cloud session, because ship-pr and merging still need GraphQL there; the watcher itself now reports PR status in that session over REST, and the always-ask list points at the REST reads in `cloud-session-pr-reads.md` for what it does not report.",
+      "why": "Lands one PR at a time under the user's landing authority, cancelling pending merges before any chain change, recording each verifier's result as a potluck/verdict commit status with gh api and merging with gh pr merge --squash --match-head-commit --author-email once that status and every check are green, never --auto, running floor.mjs first where CI does not run the floor, and confirming each landing in the destination's history before advancing, with verifiers that drive the real surface through the driver skill in their own worktrees, a matching patch-id that keeps a review only after its applicability to the new base is checked, and the watcher owning blocker classification, with a branch behind its base routed to the topology owner, and merges a PR with no checks at all on its verdict unless the operator's gates say noCI wait, which leaves it merge-ready for a person. Holds a PR to two fix rounds outside Autopilot-full too, counting every FAIL verdict posted on it, the newest included, and parks it as a draft at the third. Stops at merge-ready when GitHub refuses GraphQL, as in a Claude Code cloud session, because ship-pr and merging still need GraphQL there; the watcher itself now reports PR status in that session over REST, and the always-ask list points at the REST reads in `cloud-session-pr-reads.md` for what it does not report. When the session cannot wake itself after the turn ends, it requests no merge that can outlast the turn and stops such a PR at merge-ready, reporting the limit, without cancelling a gated merge already pending on entry.",
       "since": "0.9.34",
       "upstream": "not-proposed",
       "source": "lauren",
@@ -422,7 +422,7 @@
     },
     "plugins/pstack/skills/reflect/SKILL.md": {
       "kind": "port-feature",
-      "why": "Finds the session transcript with the port's find-transcript.mjs under the Claude Code projects directory that claude-project-dir.mjs prints, so a reflect run can read turns compacted out of its context, and edits a skill copy under the Claude Code skills directories. Before approval it says that the copy of a pstack skill is a separate skill, which pstack's routing can keep bypassing.",
+      "why": "Finds the session transcript with the port's find-transcript.mjs under the Claude Code projects directory that claude-project-dir.mjs prints, so a reflect run can read turns compacted out of its context, and edits a skill copy under the Claude Code skills directories. Before approval it says that the copy of a pstack skill is a separate skill, which pstack's routing can keep bypassing. It also indexes a transcript too large to read in full with index-transcript.mjs, answers a decision question in the request after the findings, and edits an existing project or personal skill in place.",
       "since": "0.1.0",
       "upstream": "not-proposed",
       "source": "lauren",
@@ -446,7 +446,7 @@
     },
     "plugins/pstack/skills/show-me-your-work/SKILL.md": {
       "kind": "policy",
-      "why": "Documents that log.sh also neutralizes a cell opening with a double quote.",
+      "why": "Documents that log.sh also neutralizes a cell opening with a double quote, and adds three lines from a six-week run (#568): call log.sh directly or through a shell function because zsh does not word-split a command held in a variable, keep what a later step or a rerun needs out of session scratch and make a second slip against the run's own rule a built guard, and run the trail audit over the rows since the last one and the cross-model review at each landing a run goes on past instead of handing back, with `reviewed by` naming the model that read the trail. It also says log.sh keeps a log inside a git worktree out of `git status`, that a bare printf does not, and that committing an excluded log takes `git add -f`.",
       "since": "0.9.41",
       "upstream": "not-proposed",
       "source": "lauren",
@@ -458,7 +458,7 @@
     },
     "plugins/pstack/skills/show-me-your-work/scripts/log.sh": {
       "kind": "policy",
-      "why": "Prefixes a cell opening with a double quote so a spreadsheet or TSV reader cannot parse it as a quoted field, appends each row through one perl syswrite so parallel writers cannot interleave rows longer than the shell's stdio buffer, reports a short or failed write, and falls back to upstream's printf when perl is missing or does not work.",
+      "why": "Prefixes a cell opening with a double quote so a spreadsheet or TSV reader cannot parse it as a quoted field, appends each row through one perl syswrite so parallel writers cannot interleave rows longer than the shell's stdio buffer, reports a short or failed write, and falls back to upstream's printf when perl is missing or does not work. It also adds a log inside a git worktree to the repository's local info/exclude, unless the log is already tracked or ignored, so the skill's rule to leave the log out of git holds without editing .gitignore. A failed exclude write only warns, so the row is still appended.",
       "since": "0.9.41",
       "upstream": "not-proposed",
       "source": "lauren",
@@ -658,6 +658,42 @@
       "row": "S3-B2",
       "ruling": "Use Michael's evidence rules (S3-B2).",
       "ruling_zh": "采用 Michael 的证据规则（S3-B2）。",
+      "decided": "2026-11-21"
+    },
+    "plugins/pstack/skills/benchmark-checklist/SKILL.md": {
+      "kind": "policy",
+      "why": "Extends the description's trigger to a perf number or ratio that a subagent or anyone else measured, when the session relays it or argues a plan from it, and says how to vet a number the session did not measure.",
+      "since": "0.9.155",
+      "upstream": "not-proposed",
+      "source": "lauren",
+      "choice": "michael",
+      "row": "S3-H",
+      "ruling": "Keep every technical adaptation as Michael made it (group S3-H).",
+      "ruling_zh": "所有技术适配都照 Michael 的做法保留（S3-H 组）。",
+      "decided": "2026-11-21"
+    },
+    "plugins/pstack/skills/figure-it-out/SKILL.md": {
+      "kind": "policy",
+      "why": "Adds four lines from a six-week coordinator run (#567): a parked external gate that later units depend on becomes a unit with an owner and a local stand-in; a gate counts only once its first run shows what it bound to, the item count against the expected count, each step's exit code, and a planted failure turning it red; workers' shared runtime resources are separated before a lock is added, and fan-out is sized by the slowest exclusive gate; and a second stop on a shape the human already ruled on asks once for the class rule.",
+      "since": "0.9.155",
+      "upstream": "not-proposed",
+      "source": "lauren",
+      "choice": "michael",
+      "row": "S3-H",
+      "ruling": "Keep every technical adaptation as Michael made it (group S3-H).",
+      "ruling_zh": "所有技术适配都照 Michael 的做法保留（S3-H 组）。",
+      "decided": "2026-11-21"
+    },
+    "plugins/pstack/skills/poteto-mode/playbooks/autonomous-run.md": {
+      "kind": "policy",
+      "why": "When the session cannot wake itself after the turn ends, the run picks no wake mechanism, says so before the first iteration, and runs only while the turn is active.",
+      "since": "0.9.155",
+      "upstream": "not-proposed",
+      "source": "lauren",
+      "choice": "michael",
+      "row": "S3-H",
+      "ruling": "Keep every technical adaptation as Michael made it (group S3-H).",
+      "ruling_zh": "所有技术适配都照 Michael 的做法保留（S3-H 组）。",
       "decided": "2026-11-21"
     }
   },

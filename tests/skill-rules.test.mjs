@@ -223,6 +223,138 @@ const rules = [
     file: "no-comments/SKILL.md",
     phrase: "unless the report cites a documentation page or source file that refutes the rule",
   },
+  {
+    source: "#665 a Codex scheduled task under admin-required approvals wakes only a step that needs none",
+    file: "poteto-mode/references/codex-tools.md",
+    phrase: "so it is a wake-up only when none of the step's commands would wait for an approval.",
+  },
+  {
+    source: "#665 the Codex CLI and IDE extension count no wake-up the docs don't show",
+    file: "poteto-mode/references/codex-tools.md",
+    phrase:
+      "the docs don't say that one can return to a Codex CLI or IDE extension session, so count that session as unable to wake itself after the turn ends.",
+  },
+  {
+    source: "#658 a Codex prompt for unattended work gets Autonomous run's wake-up check, with or without /loop",
+    file: "poteto-mode/references/codex-tools.md",
+    phrase:
+      "When a prompt asks for unattended work, as the [overnight recipe](../../poteto-help/references/recipes.md#away-and-back) does, apply step 2 of [Autonomous run](../playbooks/autonomous-run.md) whichever playbook or skill runs it, whether or not the prompt still contains `/loop`.",
+  },
+  {
+    source: "#735 the Codex loop row points at the unattended-work rule at the top of the file",
+    file: "poteto-mode/references/codex-tools.md",
+    phrase:
+      "A prompt that asks for unattended work, with or without `/loop`, gets the wake-up check at the [top of this file](#codex-tool-mapping-for-pstack).",
+  },
+  {
+    source: "#658 a Codex agent handing out a prompt for unattended work says where it can wake, or that none can",
+    file: "poteto-mode/references/codex-tools.md",
+    phrase:
+      "When you hand such a prompt to the user, say which of the Codex clients in [Wake-up verdicts](#wake-up-verdicts) can wake it after the turn ends, or that none can.",
+  },
+  {
+    source: "#658 an interactive Codex CLI session keeps unattended work going with an active goal",
+    file: "poteto-mode/references/codex-tools.md",
+    phrase:
+      "In an interactive Codex CLI session, that wake-up is an active goal. Create one with `create_goal` for the exit condition, and mark it `complete` with `update_goal` once the condition holds.",
+  },
+  {
+    source: "#658 a Codex goal turn waits with commands that need no approval",
+    file: "poteto-mode/references/codex-tools.md",
+    phrase: "The next turn starts as soon as one ends, so wait on CI or a reviewer inside a turn, with commands that run without an approval.",
+  },
+  {
+    source: "#658 a Codex session with no active goal stays unable to wake itself",
+    file: "poteto-mode/references/codex-tools.md",
+    phrase: "If `create_goal` fails or no goal is active, count the session as unable to wake itself.",
+  },
+  {
+    source: "#658 a Codex goal arms no tick that must schedule its own wake-up",
+    file: "poteto-mode/references/codex-tools.md",
+    phrase:
+      "A goal schedules no wake-up time, so it does not arm a tick that must schedule its own wake-up, such as the audit tick in [Autopilot full](../playbooks/autopilot-full.md). For such a tick, count the session as unable to wake itself after the turn ends.",
+  },
+  {
+    source: "#567 item 6 a parked external gate becomes a unit",
+    file: "figure-it-out/SKILL.md",
+    phrase: "One you park becomes a unit with an owner and a local stand-in, not a note.",
+  },
+  {
+    source: "#567 item 2 a gate counts only once its first run proves it",
+    file: "figure-it-out/SKILL.md",
+    phrase: "A gate counts only once its first run shows what it bound to",
+  },
+  {
+    source: "#567 item 2 a gate's first run turns red on a planted failure",
+    file: "figure-it-out/SKILL.md",
+    phrase: "each step's own exit code, and a planted failure turning it red.",
+  },
+  {
+    source: "#567 item 5 shared runtime resources are separated before a lock",
+    file: "figure-it-out/SKILL.md",
+    phrase: "Separate each per worker before adding a lock, and size fan-out and landing batches by the slowest exclusive gate left.",
+  },
+  {
+    source: "#567 item 3 a second stop on a ruled shape asks for the class rule",
+    file: "figure-it-out/SKILL.md",
+    phrase: "ask once for the class rule and a control that proves membership",
+  },
+  {
+    source: "#568 item 4 log.sh is not called through a command string in a variable",
+    file: "show-me-your-work/SKILL.md",
+    phrase: "fails in zsh, which does not word-split an unquoted variable.",
+  },
+  {
+    source: "#568 item 2 what a rerun needs leaves session scratch",
+    file: "show-me-your-work/SKILL.md",
+    phrase: "in a committed or out-of-session location, not session scratch.",
+  },
+  {
+    source: "#568 item 2 a second slip becomes a built guard",
+    file: "show-me-your-work/SKILL.md",
+    phrase: "makes the next row a built guard, not a promise.",
+  },
+  {
+    source: "#568 item 1 a run that goes on past a landing reviews its trail there",
+    file: "show-me-your-work/SKILL.md",
+    phrase: "A run that goes on past a landing instead of handing back runs the audit above and this review at that landing.",
+  },
+  {
+    source: "#568 item 1 reviewed by names the trail's reader",
+    file: "show-me-your-work/SKILL.md",
+    phrase: "The `reviewed by` line names the model that read the trail, not a unit's code reviewer.",
+  },
+  {
+    source: "#536 Shipping requests no merge that outlasts a turn it can't wake from",
+    file: "poteto-mode/playbooks/shipping.md",
+    phrase: "Request no merge that can outlast the turn, queued or automatic, and start no unattended work.",
+  },
+  {
+    source: "#535 Shipping's wake-up limit cancels no gated merge pending on entry, and reports one left at turn end",
+    file: "poteto-mode/playbooks/shipping.md",
+    phrase: "The limit alone is no reason to cancel a gated merge already pending on entry. If one is still pending when the turn ends, report that nothing watches it.",
+  },
+  {
+    source: "#536 Shipping's wake-up limits apply only when the session can't wake itself",
+    file: "poteto-mode/playbooks/shipping.md",
+    phrase: "When the session cannot wake itself after the turn ends, nothing watches a request that outlasts the turn.",
+  },
+  {
+    source: "#536 Shipping stops a PR that needs a merge outlasting the turn at merge-ready",
+    file: "poteto-mode/playbooks/shipping.md",
+    phrase: "A PR that would need one stops at merge-ready, and you report the limit.",
+  },
+  {
+    source: "#536 Autopilot-full arms no tick when the session can't wake itself",
+    file: "poteto-mode/playbooks/autopilot-full.md",
+    phrase: "there is no tick to arm, so start no unattended work and report the limit to the operator before the first owner starts.",
+  },
+  {
+    source: "#658 Autonomous run picks no wake mechanism when the session can't wake itself",
+    file: "poteto-mode/playbooks/autonomous-run.md",
+    phrase:
+      "When the session cannot wake itself after the turn ends, there is no wake mechanism to pick. Say so before the first iteration, and run only while the turn is active.",
+  },
 ];
 
 describe("port-local skill rules", () => {
@@ -244,5 +376,30 @@ describe("port-local skill rules", () => {
     const lookup = text.indexOf("- For `session`, run `node <poteto-mode-dir>/scripts/codex-session-effort.mjs`");
     expect(gate).toBeGreaterThan(-1);
     expect(lookup).toBeGreaterThan(gate);
+  });
+  test("#735 the Codex unattended-work wake-up rule and its hand-off sentence come before the first section, and the loop row points at them", () => {
+    const text = readFileSync(join(skillsDir, "poteto-mode/references/codex-tools.md"), "utf8");
+    const rule = text.indexOf("When a prompt asks for unattended work");
+    const handOff = text.indexOf("When you hand such a prompt to the user");
+    const firstSection = text.indexOf("\n## ");
+    expect(rule).toBeGreaterThan(-1);
+    expect(handOff).toBeGreaterThan(-1);
+    expect(firstSection).toBeGreaterThan(rule);
+    expect(firstSection).toBeGreaterThan(handOff);
+    const loopRow = text.split("\n").find((line) => line.startsWith("| `loop`"));
+    expect(loopRow).toContain("gets the wake-up check at the [top of this file](#codex-tool-mapping-for-pstack).");
+  });
+
+  test("#658 the Codex goal sentences sit in the loop row, after the step that points at Wake-up verdicts", () => {
+    const text = readFileSync(join(skillsDir, "poteto-mode/references/codex-tools.md"), "utf8");
+    const loopRow = text.split("\n").find((line) => line.startsWith("| `loop`"));
+    const verdicts = loopRow.indexOf("schedule the wake-up in this chat.");
+    const goal = loopRow.indexOf("that wake-up is an active goal.");
+    const tick = loopRow.indexOf("For such a tick, count the session as unable to wake itself after the turn ends.");
+    expect(verdicts).toBeGreaterThan(-1);
+    expect(goal).toBeGreaterThan(verdicts);
+    expect(tick).toBeGreaterThan(goal);
+    expect(loopRow).toContain("so wait on CI or a reviewer inside a turn, with commands that run without an approval.");
+    expect(loopRow).toContain("If `create_goal` fails or no goal is active, count the session as unable to wake itself.");
   });
 });
