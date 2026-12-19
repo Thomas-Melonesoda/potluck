@@ -181,7 +181,7 @@ Install dependencies for the workflows you use:
 | Dependency | When you need it |
 | --- | --- |
 | GitHub CLI, `gh` | PR monitoring and shipping. The bundled `watch-pr` requires GitHub CLI 2.48 or later to read all pages of check suites. `watch-pr` and `ship-pr` read pull requests through GitHub GraphQL, which a Claude Code cloud session refuses. There `watch-pr` switches to REST at its first refusal and still reports PR status, while `ship-pr` and merging stay unavailable, so Shipping stops at merge-ready. Authenticate with `gh auth login`. The playbooks use Origin's CLI, `origin`, instead when it can resolve the repository. |
-| Bun | The bundled `watch-pr` scripts. Their bootstrap installs script dependencies on first run. |
+| Bun | The bundled `watch-pr` scripts. Their bootstrap installs script dependencies on first run, into the user cache (`$XDG_CACHE_HOME` when it is an absolute path, else the platform's cache directory) instead of the plugin. |
 | `plugin-dev` | Claude Code skill-authoring guidance used by `automate-me`, `reflect`, and `poteto-mode`. |
 
 Install the Claude Code skill-authoring companion with:
